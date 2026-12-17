@@ -96,6 +96,10 @@ guardados para depois).
 - Cuidado: normal (0,0,0) em malha vira NaN e o bloom deixa a TELA PRETA (só em algumas
   resoluções). Geometrias com pontos que se juntam passam por `consertarNormais`.
 
+- **TV do YouTube**: o vídeo não pode ser textura (o YouTube não libera os pixels), por isso é
+  uma camada HTML (CSS3D) por cima do jogo. Regra: nada pode ficar entre o visitante e a TV sem
+  ser registrado em `tv.oclusores`, senão o vídeo aparece "por cima" do objeto.
+
 ## Dependências
 | Pacote | Versão | Motivo | Data |
 |---|---|---|---|
@@ -128,6 +132,13 @@ guardados para depois).
 4. `git add . && git commit -m "Atualiza produtos" && git push` → em ~2 min está no ar.
    Se algo estiver errado, a aba **Actions** do GitHub fica vermelha com a mensagem
    (ex.: "Foto não encontrada") e o site antigo continua no ar.
+
+## Como trocar os vídeos da TV
+- Lista em `public/catalogo/videos.json`: `{ "videos": [ "https://youtu.be/ID", ... ] }`
+  (aceita youtu.be, youtube.com/watch?v=, /embed/ e /shorts/; o `?si=...` pode ficar ou sair).
+- O jogo sorteia um ao entrar e outro ao terminar (sem repetir o último). Vídeo com
+  incorporação desativada pelo dono é pulado sozinho. O build recusa link que não seja do YouTube.
+- Começa mudo (regra dos navegadores); mirar/tocar na TV liga e desliga o som.
 
 ## Admin + Cloudflare (guardado para depois)
 - `admin.html`, `src/admin/`, `worker/` e `wrangler.jsonc` continuam no repositório e funcionam
@@ -217,6 +228,16 @@ guardados para depois).
   caimento mais fundas na barra; material com sheen (algodão) e sem o normal map de malha (dava
   "chuvisco" de perto). Tubos da arara com 28 lados e cabides com mais segmentos; `metalCromado`
   virou aço escovado (rugosidade 0,2 → 0,38) — também nos puxadores da porta.
+- 2026-12-17 — **TV com vídeos do YouTube** (`TV.ts`, `data/videos.ts`) na parede do fundo, à
+  esquerda do telão (x −4,3; 1,0 × 0,56 m). Player oficial (youtube-nocookie) numa camada
+  CSS3DRenderer por cima do canvas, alinhado à tela 3D; script do YouTube só carrega ao entrar na
+  loja. Sorteio sem repetir, pula vídeos com erro, mudo + clique liga o som. Vídeo some quando
+  sai da visão ou quando a arara fica na frente (raios contra a caixa da arara) — no lugar fica a
+  tela de espera "skateboardingapp TV". 6 vídeos iniciais. Telas (início, balão, mira, joystick)
+  com z-index 2, acima do vídeo.
+- 2026-12-17 — TV mudou para a **parede esquerda** (trecho do fundo, z −2,8, acima da arara:
+  borda de baixo ~1,8 m) e cresceu para ~63" (1,4 × 0,79 m). Aparelho virou um grupo com pose
+  própria (`POS` + `GIRO` em `TV.ts`): para mudar de parede basta trocar esses dois.
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais

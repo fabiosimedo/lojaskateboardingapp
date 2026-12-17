@@ -1,5 +1,6 @@
 // Ponto de entrada: monta a loja (cenário + entidades do ECS) e liga os sistemas.
 
+import * as THREE from 'three';
 import { CELULAR, CONFIG } from './config.ts';
 import { Game } from './core/Game.ts';
 import { Input } from './core/Input.ts';
@@ -18,6 +19,7 @@ import { criarPrateleiraBones } from './loja/PrateleiraBones.ts';
 import { criarRoupasDobradas } from './loja/RoupasDobradas.ts';
 import { criarSala } from './loja/Sala.ts';
 import { Telao } from './loja/Telao.ts';
+import { TV } from './loja/TV.ts';
 import { criarTenis } from './loja/Tenis.ts';
 import { Colisao } from './systems/Colisao.ts';
 import { Gatilhos } from './systems/Gatilhos.ts';
@@ -44,7 +46,7 @@ criarExpositorTabua(game.scene, mundo);
 criarRoupasDobradas(game.scene);
 criarTenis(game.scene);
 criarPrateleiraBones(game.scene, mundo);
-criarArara(game.scene, mundo);
+const arara = criarArara(game.scene, mundo);
 criarBanners(game.scene, game.renderer);
 const telao = new Telao(game.scene, mundo, ANUNCIOS);
 // produtos de verdade: do arquivo do catálogo (Pages) ou do /admin (servidor), conforme o config.
@@ -52,6 +54,9 @@ const telao = new Telao(game.scene, mundo, ANUNCIOS);
 const carregar = CONFIG.fonteAnuncios === 'servidor' ? carregarAnuncios : carregarCatalogo;
 void carregar().then((lista) => { if (lista) telao.definirAnuncios(lista); });
 criarIluminacao(game.scene, game.renderer);
+// TV com vídeos do YouTube (player só carrega quando o visitante entra: ver definirModo)
+const tv = new TV(game.scene, mundo, game.camera);
+tv.oclusores.push(new THREE.Box3().setFromObject(arara)); // a arara pode tapar a TV
 // a loja é estática e o jogador não tem corpo: sombras calculadas uma vez só (economiza 2
 // redesenhos da cena por quadro). Se algo passar a se mexer, ligar autoUpdate de novo.
 game.renderer.shadowMap.autoUpdate = false;
@@ -91,6 +96,7 @@ function definirModo(m: Modo): void {
   if (m !== 'jogando') toque.soltarTudo();
   telaInicio.classList.toggle('oculto', m !== 'inicio');
   document.body.classList.toggle('jogando', m === 'jogando');
+  if (m === 'jogando') tv.ligar();
 }
 
 const travado = () => document.pointerLockElement === canvas;
@@ -146,6 +152,7 @@ game.adicionar(new Gatilhos(mundo, (id) => { if (id === 'saida') pedirSaida(); }
 game.aCadaFrame(new OlharFP(mundo, game.camera, input, toque));
 game.aCadaFrame(interacao);
 game.aCadaFrame(telao);
+game.aCadaFrame(tv);
 
 definirModo('inicio');
 game.iniciar();
@@ -159,6 +166,7 @@ if (import.meta.env.DEV && location.hash.startsWith('#foto')) {
   corpo.yaw = ((fg || 0) * Math.PI) / 180;
   corpo.pitch = ((fp || 0) * Math.PI) / 180; // 4º número opcional: inclinar a cabeça (−30 = olhar para baixo)
   telaInicio.classList.add('oculto');
+  tv.ligar();
   // ...#foto=x,z,graus,proxima → já desliza o telão para a página seguinte (testar o carrossel)
   if (location.hash.endsWith(',proxima')) { game.pausado = false; telao.trocarPagina(1); }
 }

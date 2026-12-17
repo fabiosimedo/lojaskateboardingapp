@@ -10,6 +10,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { lerCatalogo } from './src/data/catalogo.ts';
+import { lerVideos } from './src/data/videos.ts';
 
 const PAGES = process.env.ALVO === 'pages';
 
@@ -33,8 +34,20 @@ function conferirCatalogo(): Plugin {
       for (const a of anuncios) {
         if (a.imagem && !existsSync('public/' + a.imagem)) erros.push(`Foto não encontrada: public/${a.imagem}`);
       }
+      // vídeos da TV (opcional: sem o arquivo, a TV mostra só a marca)
+      const arqVideos = 'public/catalogo/videos.json';
+      let nVideos = 0;
+      if (existsSync(arqVideos)) {
+        try {
+          const v = lerVideos(JSON.parse(readFileSync(arqVideos, 'utf8')));
+          erros.push(...v.erros);
+          nVideos = v.ids.length;
+        } catch (e) {
+          erros.push(`${arqVideos} não é um JSON válido: ${(e as Error).message}`);
+        }
+      }
       if (erros.length) throw new Error(`Catálogo com problemas:\n  - ${erros.join('\n  - ')}`);
-      console.log(`✅ Catálogo OK: ${anuncios.length} produto(s).`);
+      console.log(`✅ Catálogo OK: ${anuncios.length} produto(s), ${nVideos} vídeo(s) na TV.`);
     },
   };
 }

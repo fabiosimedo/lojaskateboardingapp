@@ -21,7 +21,8 @@ const LOGO = { tam: 0.12, y: 0.13, folga: 0.0015 };
 /** Off-white de algodão (branco puro "estoura" sob os spots quentes). Só uma variação mínima. */
 const CORES = [0xf3f1ea, 0xf0eee8, 0xf5f3ee];
 
-export function criarArara(cena: THREE.Scene, mundo: Mundo): void {
+/** Devolve o grupo da arara (a TV usa o tamanho dele para saber quando a arara a tapa). */
+export function criarArara(cena: THREE.Scene, mundo: Mundo): THREE.Group {
   const g = new THREE.Group();
   // 28 lados: com 10 o tubo mostrava as facetas de perto
   const tubo = (comp: number) => new THREE.CylinderGeometry(0.015, 0.015, comp, 28);
@@ -86,6 +87,7 @@ export function criarArara(cena: THREE.Scene, mundo: Mundo): void {
   g.add(camisetas, cabides, estampa);
   cena.add(g);
   registrarColisor(mundo, g, 0.05);
+  return g;
 }
 
 /**
