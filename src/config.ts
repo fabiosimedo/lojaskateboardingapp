@@ -21,7 +21,7 @@ export const CONFIG = {
     raio: 0.3,              // tamanho do corpo para colisão
     alturaOlhos: 1.6,
     posicaoInicial: [0, 3.7] as [number, number], // (x, z): logo depois da porta
-    yawInicial: 0,          // 0 = olhando para o fundo da loja (telão)
+    yawInicial: (32 * Math.PI) / 180, // já entra olhando 32° à esquerda: balcão em destaque + parte do telão (0 = de frente para o telão)
     balancoPasso: 0.02,     // m — leve sobe-e-desce da cabeça ao andar (0 desliga)
     frequenciaPasso: 1.9,   // passos por segundo na velocidade de andar
   },

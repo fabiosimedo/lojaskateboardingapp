@@ -206,6 +206,8 @@ guardados para depois).
   meio, ~25° nas laterais). **Prateleira de bonés**: cada boné de pé num suporte baixo preto,
   girado 3/4 para a entrada, inclinado por fileira na direção do olho (+0,14 … −0,16 rad);
   antes ficavam deitados para trás e nas fileiras altas só se via o avesso da aba. +2 draw calls.
+- 2026-12-17 — Início olhando 32° à esquerda (`CONFIG.jogador.yawInicial`): balcão primeiro e
+  parte do telão à direita.
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais
