@@ -44,7 +44,7 @@ guardados para depois).
 ## Controles
 | Ação | PC | Celular |
 |---|---|---|
-| Andar | WASD / setas | dedo na metade esquerda (joystick) |
+| Andar | WASD / setas | joystick fixo no canto inferior esquerdo (sempre visível) |
 | Andar mais rápido | Shift | — |
 | Olhar | mouse | arrastar na metade direita |
 | Abrir anúncio | mirar + clique | tocar no anúncio |
@@ -120,6 +120,8 @@ guardados para depois).
    6 por página, as setas aparecem a partir do 7º).
 2. Coloque a foto em `public/catalogo/imagens/` e escreva só o nome dela em `"imagem"`
    (`.jpg`, `.png` ou `.webp`; quadrada ~512 px fica ótima). `"imagem": ""` = sem foto.
+   Sem `./` nem pasta na frente: `"lixa.webp"`, não `"./lixa.webp"`.
+   Título: o telão mostra ~2 linhas (~25 caracteres); o resto vira "...".
 3. Link: só `https://` do Mercado Livre (`mercadolivre.com.br`, `meli.la`...). Título até 80,
    descrição até 300, preço até 20 caracteres.
 4. `git add . && git commit -m "Atualiza produtos" && git push` → em ~2 min está no ar.
@@ -177,6 +179,9 @@ guardados para depois).
   relativos, catálogo conferido — erro para o build); workflow `.github/workflows/pages.yml`;
   admin/Worker guardados; `.gitignore` reforçado e notas da Cloudflare em `NOTAS-PRIVADAS.md`.
   Testado servindo em subpasta: telão leu o JSON e a foto.
+- 2026-12-17 — Celular: joystick **fixo e sempre visível** no canto inferior esquerdo (respeita a
+  área segura do aparelho; meio apagado fora do jogo). Pega o toque até 2,2× o raio do centro;
+  toques longe dele, mesmo na esquerda, viram "olhar".
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais

@@ -1,6 +1,7 @@
 // Controles de celular com Pointer Events:
-// - metade ESQUERDA da tela: joystick virtual (aparece onde o dedo toca) → andar
-// - metade DIREITA: arrastar → olhar; toque rápido (sem arrastar) → "clicar" naquele ponto
+// - joystick FIXO no canto inferior esquerdo (sempre visível no celular) → andar.
+//   O dedo não precisa acertar a bolinha: qualquer toque perto do círculo já vale.
+// - resto da tela: arrastar → olhar; toque rápido (sem arrastar) → "clicar" naquele ponto
 
 export class Toque {
   eixoX = 0;            // -1 (esquerda) a 1 (direita)
@@ -25,6 +26,7 @@ export class Toque {
     private base: HTMLElement,
     private bola: HTMLElement,
     private raio = 55,
+    private alcance = 2.2, // toque até 2,2 × raio do centro do joystick ainda pega o controle
   ) {
     el.addEventListener('pointerdown', (e) => this.descer(e));
     el.addEventListener('pointermove', (e) => this.mover(e));
@@ -35,19 +37,19 @@ export class Toque {
   soltarTudo(): void {
     this.joyId = this.olharId = -1;
     this.eixoX = this.eixoY = this.olharDX = this.olharDY = 0;
-    this.base.style.display = 'none';
+    this.bola.style.transform = 'translate(-50%, -50%)';
   }
 
   private descer(e: PointerEvent): void {
     if (e.pointerType === 'mouse' || !this.ativo) return;
-    if (e.clientX < innerWidth * 0.5 && this.joyId < 0) {
+    // centro do joystick lido na hora (acompanha giro da tela e áreas seguras do aparelho)
+    const r = this.base.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (this.joyId < 0 && Math.hypot(e.clientX - cx, e.clientY - cy) <= this.raio * this.alcance) {
       this.joyId = e.pointerId;
-      this.baseX = e.clientX;
-      this.baseY = e.clientY;
-      this.base.style.display = 'block';
-      this.base.style.left = `${e.clientX}px`;
-      this.base.style.top = `${e.clientY}px`;
-      this.bola.style.transform = 'translate(-50%, -50%)';
+      this.baseX = cx;
+      this.baseY = cy;
+      this.mover(e); // tocou fora do centro → já anda naquela direção
     } else if (this.olharId < 0) {
       this.olharId = e.pointerId;
       this.ultX = this.inicioX = e.clientX;
@@ -81,7 +83,7 @@ export class Toque {
     if (e.pointerId === this.joyId) {
       this.joyId = -1;
       this.eixoX = this.eixoY = 0;
-      this.base.style.display = 'none';
+      this.bola.style.transform = 'translate(-50%, -50%)'; // bolinha volta ao centro
     } else if (e.pointerId === this.olharId) {
       this.olharId = -1;
       const parado = Math.hypot(e.clientX - this.inicioX, e.clientY - this.inicioY) < 12;

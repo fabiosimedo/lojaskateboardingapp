@@ -1,6 +1,6 @@
 {
   "produtos": [
-    { "titulo": "Shape Maple 8.0\" (exemplo)", "preco": "R$ 249,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Lixa emborrachada Visible", "preco": "R$ 35,00", "descricao": "", "imagem": "lixa.webp", "link": "https://meli.la/1SgvBpd" },
     { "titulo": "Truck 139mm par (exemplo)", "preco": "R$ 399,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
     { "titulo": "Rodas 53mm 99A (exemplo)", "preco": "R$ 189,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
     { "titulo": "Rolamentos ABEC 7 (exemplo)", "preco": "R$ 89,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
