@@ -29,6 +29,10 @@ export const CONFIG = {
     fov: 70,
     sensMouse: 0.0022,
     sensToque: 0.0045,
+    // celular: a imagem acompanha o dedo (arrastar para cima → a cena sobe = olhar para baixo),
+    // como arrastar uma foto. true = inverte aquele eixo em relação ao mouse do PC.
+    inverterToqueY: true,
+    inverterToqueX: false,  // true = arrastar para a direita gira para a esquerda (estilo Street View)
     pitchMax: 1.35,         // rad (~77°) para cima/baixo
   },
   interacao: {

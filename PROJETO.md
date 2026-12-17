@@ -15,7 +15,7 @@ guardados para depois).
 - **Câmera:** primeira pessoa
 - **Plataforma:** computador **e** celular
 - **Estilo visual:** fiel à foto `../loja_exemplo.webp`: luz quente de spots pretos em trilho,
-  parede off-white, madeira clara, piso de concreto escuro, vitrine com rua à noite
+  parede off-white, madeira clara, piso de **tijolinhos com rejunte escuro**, vitrine com rua à noite
 
 ## Área de admin (/admin)
 - Login com email + senha. A **primeira conta** nasce sozinha dos segredos `ADMIN_EMAIL` e
@@ -47,7 +47,7 @@ guardados para depois).
 |---|---|---|
 | Andar | WASD / setas | joystick fixo no canto inferior esquerdo (sempre visível) |
 | Andar mais rápido | Shift | — |
-| Olhar | mouse | arrastar na metade direita |
+| Olhar | mouse | arrastar fora do joystick (a imagem segue o dedo) |
 | Abrir anúncio | mirar + clique | tocar no anúncio |
 | Trocar página do telão | mirar na seta ◀ ▶ + clique | tocar na seta |
 | Pausar | Esc | — |
@@ -208,6 +208,10 @@ guardados para depois).
   antes ficavam deitados para trás e nas fileiras altas só se via o avesso da aba. +2 draw calls.
 - 2026-12-17 — Início olhando 32° à esquerda (`CONFIG.jogador.yawInicial`): balcão primeiro e
   parte do telão à direita.
+- 2026-12-17 — **Piso de tijolinhos** 20 × 10 cm em amarração, rejunte escuro (~8 mm) e relevo
+  (bumpMap), tudo por Canvas (`texturasTijolinho`); a foto PBR de concreto saiu do piso.
+  **Celular**: olhar na vertical invertido — a imagem segue o dedo (`CONFIG.olhar.inverterToqueY`;
+  `inverterToqueX` disponível, desligado).
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais

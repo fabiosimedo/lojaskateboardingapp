@@ -87,6 +87,65 @@ export function texturaConcreto(rx = 1, ry = 1): THREE.CanvasTexture {
   return paraTextura(c, rx, ry);
 }
 
+/**
+ * Piso de TIJOLINHOS (20 × 10 cm, assentados em "amarração": cada fileira desloca meio tijolo)
+ * com rejunte ESCURO. Devolve a cor e um mapa de relevo (rejunte fundo, tijolo alto) que faz a
+ * luz dos spots "pegar" nas bordas. A arte cobre 1,2 × 1,2 m e emenda sem costura.
+ */
+export const TIJOLO = { tamanhoArte: 1.2, colunas: 6, fileiras: 12 };
+
+export function texturasTijolinho(rx = 1, ry = 1): { cor: THREE.CanvasTexture; relevo: THREE.CanvasTexture } {
+  const T = 1024;
+  const { colunas, fileiras } = TIJOLO;
+  const bw = T / colunas, bh = T / fileiras;
+  const rejunte = 7; // px ≈ 8 mm
+  const cor = novoCanvas(T, T), relevo = novoCanvas(T, T);
+  const r = aleatorio(31);
+
+  // fundo = rejunte (escuro na cor, baixo no relevo)
+  cor.ctx.fillStyle = '#211d1b';
+  cor.ctx.fillRect(0, 0, T, T);
+  relevo.ctx.fillStyle = '#000';
+  relevo.ctx.fillRect(0, 0, T, T);
+
+  for (let f = 0; f < fileiras; f++) {
+    const desloc = f % 2 ? bw / 2 : 0;
+    for (let c = -1; c < colunas; c++) {
+      const x = c * bw + desloc, y = f * bh;
+      // tom de barro: cada tijolo um pouco diferente (queima desigual no forno)
+      const h = 12 + r() * 10, sat = 38 + r() * 14, lum = 30 + r() * 10;
+      const desenhar = (dx: number) => {
+        const x0 = x + dx + rejunte / 2, y0 = y + rejunte / 2, w = bw - rejunte, hh = bh - rejunte;
+        cor.ctx.fillStyle = `hsl(${h}, ${sat}%, ${lum}%)`;
+        cor.ctx.fillRect(x0, y0, w, hh);
+        // bordas gastas um pouco mais escuras
+        cor.ctx.strokeStyle = `hsla(${h}, ${sat}%, ${lum - 8}%, 0.6)`;
+        cor.ctx.lineWidth = 3;
+        cor.ctx.strokeRect(x0 + 1.5, y0 + 1.5, w - 3, hh - 3);
+        relevo.ctx.fillStyle = '#fff';
+        relevo.ctx.fillRect(x0 + 2, y0 + 2, w - 4, hh - 4);
+      };
+      desenhar(0);
+      if (x + bw > T) desenhar(-T); // tijolo cortado na borda reaparece do outro lado (emenda)
+    }
+  }
+  // poeira/porosidade do barro
+  for (let i = 0; i < 22000; i++) {
+    const v = r() < 0.5 ? 0 : 255;
+    cor.ctx.fillStyle = `rgba(${v},${v},${v},${0.04 + r() * 0.06})`;
+    cor.ctx.fillRect(r() * T, r() * T, 1 + r() * 2, 1 + r() * 2);
+  }
+  // relevo suave nas bordas (rejunte em "canal", não um degrau seco)
+  const suave = novoCanvas(T, T);
+  suave.ctx.filter = 'blur(2px)';
+  suave.ctx.drawImage(relevo.c, 0, 0);
+
+  const tCor = paraTextura(cor.c, rx, ry);
+  const tRelevo = paraTextura(suave.c, rx, ry);
+  tRelevo.colorSpace = THREE.NoColorSpace; // relevo é dado, não cor
+  return { cor: tCor, relevo: tRelevo };
+}
+
 /** Parede off-white levemente texturizada. */
 export function texturaParede(rx = 1, ry = 1): THREE.CanvasTexture {
   const T = 256;

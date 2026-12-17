@@ -18,8 +18,11 @@ export class OlharFP implements PorFrame {
     if (!c) return;
     const O = CONFIG.olhar;
     if (!c.bloqueado) {
-      c.yaw -= this.input.mouseDX * O.sensMouse + this.toque.olharDX * O.sensToque;
-      c.pitch -= this.input.mouseDY * O.sensMouse + this.toque.olharDY * O.sensToque;
+      // toque: sinal invertível por eixo (CONFIG.olhar.inverterToqueX/Y) — no celular a imagem
+      // segue o dedo; no PC o mouse continua como em todo jogo de 1ª pessoa
+      const sx = O.inverterToqueX ? -1 : 1, sy = O.inverterToqueY ? -1 : 1;
+      c.yaw -= this.input.mouseDX * O.sensMouse + sx * this.toque.olharDX * O.sensToque;
+      c.pitch -= this.input.mouseDY * O.sensMouse + sy * this.toque.olharDY * O.sensToque;
       c.pitch = Math.min(Math.max(c.pitch, -O.pitchMax), O.pitchMax);
     }
     this.input.mouseDX = this.input.mouseDY = 0;
