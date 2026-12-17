@@ -11,7 +11,8 @@ export const CONFIG = {
   loja: {
     largura: 10,            // m (eixo X) — loja quadrada
     profundidade: 10,       // m (eixo Z)
-    altura: 3.2,            // pé-direito
+    altura: 3.2,            // pé-direito nas paredes (onde apoiam as tesouras do telhado)
+    cumeeira: 5.0,          // altura do ponto mais alto do telhado (meio da loja)
   },
   jogador: {
     velAndar: 1.8,          // m/s — passeio de loja, sem pressa

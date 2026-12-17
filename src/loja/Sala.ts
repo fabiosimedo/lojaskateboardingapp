@@ -1,4 +1,4 @@
-// A caixa da loja: piso de concreto, paredes off-white, teto escuro e a frente de vidro
+// A caixa da loja: piso de tijolinhos, paredes off-white (com oitões até o telhado: Telhado.ts) e a frente de vidro
 // com a porta (entrada E saída) olhando para uma rua à noite.
 // Eixos: X = esquerda(−)/direita(+), Z = fundo(−)/porta(+). A porta fica em z = +5.
 
@@ -18,24 +18,37 @@ export function criarSala(cena: THREE.Scene): void {
   piso.receiveShadow = true;
   cena.add(piso);
 
-  // teto
-  const teto = new THREE.Mesh(new THREE.PlaneGeometry(L, P), MAT.teto);
-  teto.rotation.x = Math.PI / 2;
-  teto.position.y = A;
-  cena.add(teto);
-
-  // paredes: fundo, esquerda, direita (planos virados para dentro)
-  const paredes: [number, number, number, number][] = [
-    [0, -P / 2, 0, L],             // fundo (telão)
-    [-L / 2, 0, Math.PI / 2, P],   // esquerda (shapes, arara)
-    [L / 2, 0, -Math.PI / 2, P],   // direita (bonés)
+  // (sem forro: o teto é o telhado aparente — Telhado.ts)
+  // paredes laterais sobem até passar a linha do telhado no beiral (sem fresta para fora)
+  const altLateral = A + 0.7;
+  const paredes: [number, number, number, number, number][] = [
+    [0, -P / 2, 0, L, A],                       // fundo (telão) — o oitão completa em cima
+    [-L / 2, 0, Math.PI / 2, P, altLateral],    // esquerda (shapes, arara)
+    [L / 2, 0, -Math.PI / 2, P, altLateral],    // direita (bonés)
   ];
-  for (const [x, z, giro, comp] of paredes) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(comp, A), MAT.parede);
-    p.position.set(x, A / 2, z);
+  for (const [x, z, giro, comp, alt] of paredes) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(comp, alt), MAT.parede);
+    p.position.set(x, alt / 2, z);
     p.rotation.y = giro;
     p.receiveShadow = true;
     cena.add(p);
+  }
+  // oitões: a parede em "casinha" na frente e no fundo, fechando até o telhado.
+  // Pentágono um pouco maior que o telhado: a sobra fica do lado de fora (não aparece).
+  const oitao = new THREE.Shape();
+  oitao.moveTo(-L / 2 - 0.05, A - 0.1);
+  oitao.lineTo(L / 2 + 0.05, A - 0.1);
+  oitao.lineTo(L / 2 + 0.05, A + 0.7);
+  oitao.lineTo(0, CONFIG.loja.cumeeira + 0.6);
+  oitao.lineTo(-L / 2 - 0.05, A + 0.7);
+  oitao.closePath();
+  const geoOitao = new THREE.ShapeGeometry(oitao);
+  for (const [z, giro] of [[-P / 2 + 0.005, 0], [P / 2 - 0.005, Math.PI]] as const) {
+    const o = new THREE.Mesh(geoOitao, MAT.parede);
+    o.position.z = z;
+    o.rotation.y = giro; // fundo olha para +Z, frente para −Z (os dois para dentro)
+    o.receiveShadow = true;
+    cena.add(o);
   }
 
   // rodapé escuro: separa parede e piso, como em loja de verdade
@@ -77,6 +90,9 @@ export function criarSala(cena: THREE.Scene): void {
 
   // tapete de entrada
   const tapete = caixa(1.6, 0.012, 0.9, MAT.tapete, 0, 0.006, frenteZ - 0.6, false);
+  // arte (marca) só na face de cima; as bordas finas ficam lisas (senão a arte aparece espremida)
+  const borda = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 1 });
+  tapete.material = [borda, borda, MAT.tapete, borda, borda, borda]; // ordem da Box: ±x, ±y, ±z
   cena.add(tapete);
 
   // ---- lado de fora: calçada + rua noturna (imagem desfocada, não recebe luz) ----

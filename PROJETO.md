@@ -41,6 +41,9 @@ guardados para depois).
 - **Fundo:** telão 3 × 2 com anúncios em **carrossel**: setas ◀ ▶ nas laterais (só aparecem com
   mais de 6 anúncios), troca **só pela seta** com animação de deslizar + bolinhas de página
 - **Frente:** vitrine de vidro + porta (entrada e saída), placa SAÍDA
+- **Teto:** telhado aparente de duas águas (`Telhado.ts`): telhas romanas, ripas, caibros, terças,
+  cumeeira a 5 m (`config.loja.cumeeira`) e 4 tesouras de madeira; os trilhos de luz ficam
+  pendurados nas linhas (vigas de baixo) das tesouras; oitões fecham frente e fundo
 
 ## Controles
 | Ação | PC | Celular |
@@ -238,6 +241,13 @@ guardados para depois).
 - 2026-12-17 — TV mudou para a **parede esquerda** (trecho do fundo, z −2,8, acima da arara:
   borda de baixo ~1,8 m) e cresceu para ~63" (1,4 × 0,79 m). Aparelho virou um grupo com pose
   própria (`POS` + `GIRO` em `TV.ts`): para mudar de parede basta trocar esses dois.
+- 2026-12-17 — **Tapete da entrada** com a marca (`texturaTapete`): fibra escura, faixa de borda,
+  símbolo dos bonés e "skateboardingapp" em branco; arte só na face de cima, legível para quem
+  anda em direção à porta.
+- 2026-12-17 — **Telhado aparente**: forro reto removido; telhado de duas águas com telhas
+  romanas (geometria ondulada + textura), ripas, caibros, terças, cumeeira e 4 tesouras (linha,
+  pernas, escoras, pendural), tudo em 1 malha de madeira. Paredes laterais mais altas e oitões
+  (triângulos) na frente e no fundo. Trilhos e spots descem para as tesouras.
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais

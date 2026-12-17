@@ -18,6 +18,7 @@ import { criarIluminacao } from './loja/Iluminacao.ts';
 import { criarPrateleiraBones } from './loja/PrateleiraBones.ts';
 import { criarRoupasDobradas } from './loja/RoupasDobradas.ts';
 import { criarSala } from './loja/Sala.ts';
+import { criarTelhado } from './loja/Telhado.ts';
 import { Telao } from './loja/Telao.ts';
 import { TV } from './loja/TV.ts';
 import { criarTenis } from './loja/Tenis.ts';
@@ -40,6 +41,7 @@ const mundo = new Mundo();
 
 // ---- cenário ----
 criarSala(game.scene);
+criarTelhado(game.scene);
 criarBalcao(game.scene, mundo);
 criarBoneBalcao(game.scene);
 criarExpositorTabua(game.scene, mundo);

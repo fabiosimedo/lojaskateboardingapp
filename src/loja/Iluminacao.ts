@@ -1,10 +1,11 @@
 // Iluminação no estilo da foto de referência: ambiente escuro, spots pretos em trilhos
-// no teto jogando "fachos" quentes nas paredes e nos produtos.
+// presos por baixo das tesouras do telhado, jogando "fachos" quentes nas paredes e nos produtos.
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CONFIG } from '../config.ts';
 import { MAT } from './materiais.ts';
+import { TESOURAS_Z, Y_BASE_LINHA } from './Telhado.ts';
 import { caixa } from './util.ts';
 
 interface Spot {
@@ -16,7 +17,9 @@ interface Spot {
   sombra?: boolean;      // só os mais importantes (sombra custa caro)
 }
 
-const Y = CONFIG.loja.altura - 0.15; // altura das cabeças dos spots
+/** Trilhos colados embaixo das linhas das tesouras; cabeças dos spots logo abaixo deles. */
+const Y_TRILHO = Y_BASE_LINHA - 0.015;
+const Y = Y_TRILHO - 0.11; // altura das cabeças dos spots
 
 const SPOTS: Spot[] = [
   // tábua-letreiro: spots bem perto da parede → o facho "escorre" alongado, como na foto,
@@ -33,7 +36,7 @@ const SPOTS: Spot[] = [
   // arara
   { pos: [-2.4, Y, -2.4], alvo: [-3.0, 0.8, -2.4], angulo: 0.6 },
   // centro (luz de circulação, fraca e aberta)
-  { pos: [0, Y, 1.5], alvo: [0, 0, 1.5], angulo: 0.9, forca: 0.6 },
+  { pos: [0, Y, TESOURAS_Z[2]], alvo: [0, 0, TESOURAS_Z[2]], angulo: 0.9, forca: 0.6 },
 ];
 
 export function criarIluminacao(cena: THREE.Scene, renderer: THREE.WebGLRenderer): void {
@@ -47,11 +50,12 @@ export function criarIluminacao(cena: THREE.Scene, renderer: THREE.WebGLRenderer
 
   cena.add(new THREE.HemisphereLight(0xfff1e0, 0x6a5e52, CONFIG.luz.hemisferio) /* chão quente rebate no teto */);
 
-  // trilhos no teto
+  // trilhos: correm ao longo da loja presos por baixo das linhas das tesouras (madeiramento);
+  // o transversal fica colado embaixo de uma das linhas
   const comp = CONFIG.loja.profundidade - 1;
-  for (const x of [-4.4, -2.4, 4.2]) cena.add(caixa(0.04, 0.03, comp, MAT.metalPreto, x, CONFIG.loja.altura - 0.02, 0, false));
-  cena.add(caixa(6.6, 0.03, 0.04, MAT.metalPreto, 0.9, CONFIG.loja.altura - 0.02, 1.5, false));
-  cena.add(caixa(0.6, 0.03, 0.04, MAT.metalPreto, -4.2, CONFIG.loja.altura - 0.02, -0.15, false)); // ligação até o spot da estante
+  for (const x of [-4.4, -2.4, 4.2]) cena.add(caixa(0.04, 0.03, comp, MAT.metalPreto, x, Y_TRILHO, 0, false));
+  cena.add(caixa(6.6, 0.03, 0.04, MAT.metalPreto, 0.9, Y_TRILHO, TESOURAS_Z[2], false));
+  cena.add(caixa(0.6, 0.03, 0.04, MAT.metalPreto, -4.2, Y_TRILHO, -0.15, false)); // ligação até o spot da estante
 
   // cabeça do spot: cilindro preto + "lâmpada" acesa na ponta
   const corpoGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16);

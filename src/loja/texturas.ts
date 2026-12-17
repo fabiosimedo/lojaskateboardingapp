@@ -297,6 +297,44 @@ export function texturaTabua(): THREE.CanvasTexture {
   return t;
 }
 
+/**
+ * Tapete da entrada (1,6 × 0,9 m): fibra escura com faixa de borda, símbolo da marca e
+ * "skateboardingapp" em branco. Girado 180° na textura: fica legível para quem anda em direção
+ * à porta (o visitante já começa depois do tapete e só o vê de frente ao sair).
+ */
+export function texturaTapete(): THREE.CanvasTexture {
+  const L = 1024, A = 576;
+  const { c, ctx } = novoCanvas(L, A);
+  const r = aleatorio(53);
+  ctx.fillStyle = '#1d1d1d';
+  ctx.fillRect(0, 0, L, A);
+  // fibra: risquinhos claros e escuros em direções variadas (tapete de vinil/fibra)
+  for (let i = 0; i < 26000; i++) {
+    const v = r() < 0.5 ? 8 : 52;
+    ctx.fillStyle = `rgba(${v},${v},${v},${0.35 + r() * 0.4})`;
+    ctx.fillRect(r() * L, r() * A, 1 + r() * 2.5, 1);
+  }
+  // faixa de borda um pouco mais clara (acabamento costurado)
+  ctx.strokeStyle = 'rgba(70,70,70,0.9)';
+  ctx.lineWidth = 22;
+  ctx.strokeRect(30, 30, L - 60, A - 60);
+
+  // símbolo + nome, centralizados
+  desenharSimbolo(ctx, L / 2, 225, 120);
+  ctx.fillStyle = '#ffffff'; // branco puro: a entrada é pouco iluminada
+  ctx.font = '800 92px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('skateboardingapp', L / 2, 440, L - 160);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8; // visto bem de lado (de pé, olhando o chão)
+  t.center.set(0.5, 0.5);
+  t.rotation = Math.PI;
+  return t;
+}
+
 /** Só o símbolo da marca, fundo transparente (estampa das camisetas da arara). */
 export function texturaSimbolo(): THREE.CanvasTexture {
   const T = 256;

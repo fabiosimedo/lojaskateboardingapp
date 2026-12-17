@@ -3,7 +3,7 @@
 // ganham cor, relevo e brilho fotográficos (ver texturasPBR.ts).
 
 import * as THREE from 'three';
-import { TIJOLO, texturaMadeira, texturaParede, texturasTijolinho } from './texturas.ts';
+import { TIJOLO, texturaMadeira, texturaParede, texturaTapete, texturasTijolinho } from './texturas.ts';
 import { aplicarPBR } from './texturasPBR.ts';
 
 export const MAT = {
@@ -23,7 +23,7 @@ export const MAT = {
   vidro: new THREE.MeshStandardMaterial({
     color: 0x9fb4c0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false,
   }),
-  tapete: new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 1 }),
+  tapete: new THREE.MeshStandardMaterial({ map: texturaTapete(), roughness: 1 }), // com a marca (texturas.ts)
 };
 
 // ---- fotos PBR (opcionais) ----
