@@ -212,6 +212,11 @@ guardados para depois).
   (bumpMap), tudo por Canvas (`texturasTijolinho`); a foto PBR de concreto saiu do piso.
   **Celular**: olhar na vertical invertido — a imagem segue o dedo (`CONFIG.olhar.inverterToqueY`;
   `inverterToqueX` disponível, desligado).
+- 2026-12-17 — **Camisetas da arara refeitas como pano** (ParametricGeometry): frente e costas
+  estufadas que se fecham nas bordas, gola em U, ombros caídos, mangas separadas, dobras de
+  caimento mais fundas na barra; material com sheen (algodão) e sem o normal map de malha (dava
+  "chuvisco" de perto). Tubos da arara com 28 lados e cabides com mais segmentos; `metalCromado`
+  virou aço escovado (rugosidade 0,2 → 0,38) — também nos puxadores da porta.
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais

@@ -17,7 +17,9 @@ export const MAT = {
   parede: new THREE.MeshStandardMaterial({ map: texturaParede(4, 2), roughness: 0.92 }),
   teto: new THREE.MeshStandardMaterial({ color: 0x4a4541, roughness: 0.95 }),
   metalPreto: new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.4, metalness: 0.6 }),
-  metalCromado: new THREE.MeshStandardMaterial({ color: 0xcfcfcf, roughness: 0.2, metalness: 1 }),
+  // aço escovado: com rugosidade 0,2 o metal virava espelho do reflexo fraco da sala e ficava
+  // "manchado" de perto; 0,38 espalha o brilho num risco suave ao longo do tubo
+  metalCromado: new THREE.MeshStandardMaterial({ color: 0xd6d6d6, roughness: 0.38, metalness: 0.9 }),
   vidro: new THREE.MeshStandardMaterial({
     color: 0x9fb4c0, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.16, depthWrite: false,
   }),
