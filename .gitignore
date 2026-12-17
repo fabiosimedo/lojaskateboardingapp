@@ -9,3 +9,15 @@ dist/
 .dev.vars.*
 .wrangler/
 .cloudflare/
+
+# Chaves e arquivos locais (nunca vão para o GitHub)
+*.pem
+*.key
+*.p12
+*.local
+*.bak
+.DS_Store
+.vscode/
+.idea/
+# notas com detalhes desta máquina/conta (Cloudflare etc.)
+NOTAS-PRIVADAS.md

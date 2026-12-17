@@ -1,8 +1,8 @@
 // ============================================================================
 // ANÚNCIOS DO TELÃO (links de afiliado do Mercado Livre)
-// Os anúncios de verdade são cadastrados na PÁGINA DE ADMIN (/admin) e vêm do servidor
-// (carregarAnuncios). A lista abaixo é só de EXEMPLO: aparece quando o servidor não responde
-// (ex.: rodando sem o Worker).
+// Os anúncios de verdade vêm do ARQUIVO DO CATÁLOGO (public/catalogo/produtos.json, ver
+// catalogo.ts) ou, quando o backend voltar, da PÁGINA DE ADMIN (carregarAnuncios) — a escolha
+// fica em CONFIG.fonteAnuncios. A lista abaixo é só de EXEMPLO: aparece se nenhum carregar.
 // O telão mostra 6 por vez (uma "página" do carrossel). Com mais de 6 aparecem as setas
 // ◀ ▶ nas laterais: cada 6 anúncios a mais = mais uma página.
 // Só abrem links https do Mercado Livre (ver src/core/links.ts).

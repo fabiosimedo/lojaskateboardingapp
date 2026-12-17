@@ -1,0 +1,16 @@
+{
+  "produtos": [
+    { "titulo": "Shape Maple 8.0\" (exemplo)", "preco": "R$ 249,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Truck 139mm par (exemplo)", "preco": "R$ 399,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Rodas 53mm 99A (exemplo)", "preco": "R$ 189,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Rolamentos ABEC 7 (exemplo)", "preco": "R$ 89,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Tênis de skate camurça (exemplo)", "preco": "R$ 299,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Boné aba curva (exemplo)", "preco": "R$ 79,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Lixa de skate preta 9\" x 33\" (exemplo)", "preco": "R$ 59,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Parafusos de base 1\" kit com 8 (exemplo)", "preco": "R$ 24,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Capacete de skate certificado (exemplo)", "preco": "R$ 189,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Kit joelheira e cotoveleira (exemplo)", "preco": "R$ 129,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Mochila com porta-skate (exemplo)", "preco": "R$ 219,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
+    { "titulo": "Meias cano alto kit 3 pares (exemplo)", "preco": "R$ 49,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" }
+  ]
+}

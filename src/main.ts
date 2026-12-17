@@ -6,6 +6,7 @@ import { Input } from './core/Input.ts';
 import { abrirLinkExterno } from './core/links.ts';
 import { Toque } from './core/Toque.ts';
 import { ANUNCIOS, carregarAnuncios } from './data/anuncios.ts';
+import { carregarCatalogo } from './data/catalogo.ts';
 import { Mundo } from './ecs/Mundo.ts';
 import { criarArara } from './loja/Arara.ts';
 import { criarBalcao } from './loja/Balcao.ts';
@@ -40,8 +41,10 @@ criarExpositorTabua(game.scene, mundo);
 criarPrateleiraBones(game.scene, mundo);
 criarArara(game.scene, mundo);
 const telao = new Telao(game.scene, mundo, ANUNCIOS);
-// anúncios de verdade (cadastrados no /admin); se o servidor não responder, ficam os exemplos
-void carregarAnuncios().then((lista) => { if (lista) telao.definirAnuncios(lista); });
+// produtos de verdade: do arquivo do catálogo (Pages) ou do /admin (servidor), conforme o config.
+// Se não carregar, ficam os exemplos de anuncios.ts.
+const carregar = CONFIG.fonteAnuncios === 'servidor' ? carregarAnuncios : carregarCatalogo;
+void carregar().then((lista) => { if (lista) telao.definirAnuncios(lista); });
 criarIluminacao(game.scene, game.renderer);
 // a loja é estática e o jogador não tem corpo: sombras calculadas uma vez só (economiza 2
 // redesenhos da cena por quadro). Se algo passar a se mexer, ligar autoUpdate de novo.

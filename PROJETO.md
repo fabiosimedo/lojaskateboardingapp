@@ -9,7 +9,8 @@ skateboardingapp. O visitante já entra posicionado na porta. Um **telão no fun
 produtos com **links de afiliado do Mercado Livre** (clicar → abre o produto), em carrossel de
 páginas com setas ◀ ▶. Ao voltar para a
 porta, um **balão pergunta se quer sair**; "Sim" leva para https://skateboardingapp.com.
-Primeira versão sem atendente. Hospedagem: **Cloudflare** (Wrangler).
+Primeira versão sem atendente. Hospedagem: **GitHub Pages** (só a loja; admin + Cloudflare
+guardados para depois).
 
 - **Câmera:** primeira pessoa
 - **Plataforma:** computador **e** celular
@@ -68,8 +69,9 @@ Primeira versão sem atendente. Hospedagem: **Cloudflare** (Wrangler).
   Repetidos (shapes, bonés, camisetas, prateleiras) em InstancedMesh.
 - Sombras só em 2 spots no PC (1 no celular); pixel ratio máx 1,5 no celular.
 - Fotos dos anúncios ficam em `public/assets/anuncios/` (mesmo domínio: sem problema de CORS).
-- Anúncios vêm de `GET /api/anuncios` (cadastrados no /admin). `src/data/anuncios.ts` tem
-  só exemplos, usados se o servidor não responder. Domínios permitidos em `src/core/links.ts`
+- Anúncios vêm de `public/catalogo/produtos.json` (`src/data/catalogo.ts`) ou, com
+  `CONFIG.fonteAnuncios = 'servidor'`, de `GET /api/anuncios` (/admin). `src/data/anuncios.ts` tem
+  só exemplos, usados se nada carregar. Domínios permitidos em `src/core/links.ts`
   (mesma regra no servidor e no admin: `src/data/validacaoAnuncio.ts`).
 - Segurança do admin sem biblioteca: PBKDF2-SHA256 100 mil iterações, sessão em cookie HttpOnly
   SameSite=Strict (hash do token no banco), checagem de Origin, 5 erros/15 min por email e IP,
@@ -102,25 +104,34 @@ Primeira versão sem atendente. Hospedagem: **Cloudflare** (Wrangler).
 | @types/three (dev) | 0.187.0 | tipos do three.js | 2026-12-15 |
 | @cloudflare/vite-plugin (dev) | 1.72.1 (traz wrangler 4.171.0) | Worker + D1 + R2 simulados no `rodar.sh dev`; wrangler para publicar | 2026-12-16 |
 
-## Publicação (Cloudflare)
-- Conta: a mesma do projeto `~/cloudflare/macacobongocrew`. As credenciais **não** são copiadas
-  para cá: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` já estão no `~/.bashrc` (criados pelo
-  `~/cloudflare/setup.sh`), e o wrangler lê de lá sozinho. Há um wrangler 4.142.0 global em
-  `~/.npm-global/bin/wrangler`.
-- `wrangler.jsonc` pronto no formato do macacobongocrew (Worker + assets, D1 `DB`, R2 `IMAGENS`).
-  Falta trocar o `database_id` pelo id real depois do `wrangler d1 create skate-shop-fp`.
-- Plugin do Vite: a v2 exige `cloudflare.config.ts`, que o Node 22.22.1 deste PC não lê
-  (sem suporte a TypeScript). O macacobongocrew usa a v1 (1.70.2) + wrangler.jsonc, que funciona
-  aqui → instalada a v1 (1.72.1, que já traz o wrangler 4.171.0 no projeto).
-- Build: `dist/client/` (loja + admin, arquivos estáticos) e `dist/skate_shop_fp/` (Worker +
-  `wrangler.json` final usado no deploy). As páginas ficam em `environments.client` no
-  `vite.config.ts` (no `build` geral quebrava o build do Worker).
-- Passos para subir (cada um com OK do usuário, pois mexem na nuvem):
-  1. `wrangler d1 create skate-shop-fp` → colar o id no `wrangler.jsonc`;
-  2. `wrangler r2 bucket create skate-shop-fp-imagens`;
-  3. `wrangler secret put ADMIN_EMAIL` e `wrangler secret put ADMIN_SENHA`;
-  4. `rodar.sh build` e `wrangler deploy`; entrar em `https://<domínio>/admin.html`.
-- O esquema do banco é criado sozinho na 1ª requisição (não precisa de migração).
+## Publicação (GitHub Pages) — ATUAL
+- Só a **loja** vai para o site (estático, sem servidor). Endereço:
+  `https://fabiosimedo.github.io/lojaskateboardingapp/` (repositório `lojaskateboardingapp`).
+- `.github/workflows/pages.yml`: a cada `git push` na `main` o GitHub instala pelo lockfile (sem
+  scripts), checa tipos, **confere o catálogo** e publica. Ações fixadas por hash de commit.
+- Build do Pages aqui no PC: `ALVO=pages bash ../_ferramentas/rodar.sh build` (e `... preview`).
+  `base: './'` → funciona em qualquer nome de repositório.
+- Configuração única no GitHub: Settings → Pages → Source: **GitHub Actions**.
+
+## Como atualizar os produtos do telão
+1. Abra `public/catalogo/produtos.json`. Cada produto é um bloco:
+   `{ "titulo": "...", "preco": "R$ 99,90", "descricao": "", "imagem": "foto.webp", "link": "https://..." }`
+   (vírgula entre blocos, nenhuma depois do último; a ordem do arquivo é a ordem no telão;
+   6 por página, as setas aparecem a partir do 7º).
+2. Coloque a foto em `public/catalogo/imagens/` e escreva só o nome dela em `"imagem"`
+   (`.jpg`, `.png` ou `.webp`; quadrada ~512 px fica ótima). `"imagem": ""` = sem foto.
+3. Link: só `https://` do Mercado Livre (`mercadolivre.com.br`, `meli.la`...). Título até 80,
+   descrição até 300, preço até 20 caracteres.
+4. `git add . && git commit -m "Atualiza produtos" && git push` → em ~2 min está no ar.
+   Se algo estiver errado, a aba **Actions** do GitHub fica vermelha com a mensagem
+   (ex.: "Foto não encontrada") e o site antigo continua no ar.
+
+## Admin + Cloudflare (guardado para depois)
+- `admin.html`, `src/admin/`, `worker/` e `wrangler.jsonc` continuam no repositório e funcionam
+  no `rodar.sh dev` (sem `ALVO`). O build do Pages não inclui nada disso.
+- Para voltar a usar: publicar na Cloudflare (passos em `NOTAS-PRIVADAS.md`, fora do git) e
+  trocar `fonteAnuncios` para `'servidor'` em `src/config.ts`.
+- Segredos (`.dev.vars`, `.wrangler/`) e o token da Cloudflare nunca vão para o git.
 
 ## Créditos de assets
 - Texturas em Canvas geradas por código. Logo/símbolo redesenhado a partir das fotos de
@@ -156,13 +167,18 @@ Primeira versão sem atendente. Hospedagem: **Cloudflare** (Wrangler).
   anúncios do servidor. Build com as duas páginas + Worker OK. Dados de teste apagados.
 - 2026-12-16 — Área de admin: Worker com API (login, anúncios), página /admin, telão lendo do
   servidor (`definirAnuncios`), descrição nos anúncios. Plugin v2.0.1 instalado, mas não roda
-  neste Node; `wrangler.jsonc` recriado no padrão do projeto macacobongocrew (mesma conta
-  Cloudflare, credenciais via ~/.bashrc).
+  neste Node; `wrangler.jsonc` recriado (credenciais fora do projeto; ver NOTAS-PRIVADAS.md).
 - 2026-12-16 — Bonés refeitos: molde novo fiel ao bone.webp no balcão (suporte novo, 3/4 para
   a entrada) e nas 16 prateleiras (bonés da marca em 8 cores, apoiados na nuca e na aba;
   prateleiras mais fundas). Limiar do bloom 1 → 2 (tecido iluminado não brilha mais).
 
+- 2026-12-17 — **GitHub Pages**: catálogo em arquivo (`public/catalogo/produtos.json` + fotos em
+  `public/catalogo/imagens/`), mesmas regras do admin; build `ALVO=pages` (só a loja, caminhos
+  relativos, catálogo conferido — erro para o build); workflow `.github/workflows/pages.yml`;
+  admin/Worker guardados; `.gitignore` reforçado e notas da Cloudflare em `NOTAS-PRIVADAS.md`.
+  Testado servindo em subpasta: telão leu o JSON e a foto.
+
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais
-- Publicar na Cloudflare
+- Publicar na Cloudflare (quando o admin voltar)
 - Som ambiente (música baixa + passos)

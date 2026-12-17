@@ -81,6 +81,10 @@ export const CONFIG = {
     bloomRaio: 0.4,
     bloomLimiar: 2.0,       // só o que passa MUITO do branco (lentes) brilha; tecido iluminado não
   },
+  // De onde vêm os produtos do telão:
+  //  'catalogo' → arquivo public/catalogo/produtos.json (GitHub Pages, sem servidor)
+  //  'servidor' → página /admin + Worker da Cloudflare (quando o backend voltar)
+  fonteAnuncios: 'catalogo' as 'catalogo' | 'servidor',
 };
 
 /** Nome de uma ação do jogador (frente, correr...) — o TypeScript avisa se escrever errado. */
