@@ -1,0 +1,264 @@
+// Texturas desenhadas por código (Canvas 2D): zero download, carregam na hora.
+// Todas usam semente fixa → a loja fica igual em todo acesso.
+
+import * as THREE from 'three';
+
+/** Gerador aleatório com semente (mulberry32): mesmo número de entrada → mesma textura. */
+function aleatorio(semente: number): () => number {
+  let s = semente >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function novoCanvas(largura: number, altura: number) {
+  const c = document.createElement('canvas');
+  c.width = largura;
+  c.height = altura;
+  const ctx = c.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D indisponível');
+  return { c, ctx };
+}
+
+function paraTextura(c: HTMLCanvasElement, rx = 1, ry = 1): THREE.CanvasTexture {
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; // é cor → sRGB (senão fica lavada)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 8; // o three limita ao máximo da placa de vídeo
+  return t;
+}
+
+/** Madeira clara com veios (emenda sem costura: ondas com período = largura). */
+export function texturaMadeira(base: string, semente: number, rx = 1, ry = 1): THREE.CanvasTexture {
+  const T = 512;
+  const { c, ctx } = novoCanvas(T, T);
+  const r = aleatorio(semente);
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, T, T);
+  for (let i = 0; i < 170; i++) {
+    const y = r() * T;
+    const amp = 2 + r() * 7;
+    const freq = ((1 + Math.floor(r() * 3)) * Math.PI * 2) / T; // período inteiro → emenda perfeita
+    const fase = r() * Math.PI * 2;
+    ctx.strokeStyle = r() < 0.6
+      ? `rgba(70,40,15,${0.05 + r() * 0.13})`
+      : `rgba(255,228,185,${0.04 + r() * 0.08})`;
+    ctx.lineWidth = 0.5 + r() * 2.5;
+    ctx.beginPath();
+    for (let x = 0; x <= T; x += 8) {
+      const yy = y + Math.sin(x * freq + fase) * amp;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+  return paraTextura(c, rx, ry);
+}
+
+/** Concreto queimado escuro (piso da referência). */
+export function texturaConcreto(rx = 1, ry = 1): THREE.CanvasTexture {
+  const T = 512;
+  const { c, ctx } = novoCanvas(T, T);
+  const r = aleatorio(7);
+  ctx.fillStyle = '#3c3b3a';
+  ctx.fillRect(0, 0, T, T);
+  // manchas grandes e suaves (desenhadas também do outro lado para emendar)
+  for (let i = 0; i < 26; i++) {
+    const x = r() * T, y = r() * T, raio = 40 + r() * 120;
+    const claro = r() < 0.5;
+    for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) {
+      const g = ctx.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, raio);
+      g.addColorStop(0, claro ? 'rgba(120,118,112,0.10)' : 'rgba(10,10,10,0.14)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x + dx - raio, y + dy - raio, raio * 2, raio * 2);
+    }
+  }
+  // granulado fino
+  for (let i = 0; i < 14000; i++) {
+    const v = Math.floor(30 + r() * 70);
+    ctx.fillStyle = `rgba(${v},${v},${v},${0.12 + r() * 0.2})`;
+    ctx.fillRect(r() * T, r() * T, 1 + r() * 1.5, 1 + r() * 1.5);
+  }
+  return paraTextura(c, rx, ry);
+}
+
+/** Parede off-white levemente texturizada. */
+export function texturaParede(rx = 1, ry = 1): THREE.CanvasTexture {
+  const T = 256;
+  const { c, ctx } = novoCanvas(T, T);
+  const r = aleatorio(3);
+  ctx.fillStyle = '#e6ded1';
+  ctx.fillRect(0, 0, T, T);
+  for (let i = 0; i < 5000; i++) {
+    ctx.fillStyle = r() < 0.5 ? 'rgba(120,105,85,0.05)' : 'rgba(255,255,255,0.06)';
+    ctx.fillRect(r() * T, r() * T, 1 + r() * 2, 1 + r() * 2);
+  }
+  return paraTextura(c, rx, ry);
+}
+
+/** Rua à noite vista pela vitrine: prédios, janelas acesas, carro e reflexos, desfocado. */
+export function texturaRua(): THREE.CanvasTexture {
+  const L = 1024, A = 512;
+  const { c, ctx } = novoCanvas(L, A);
+  const r = aleatorio(11);
+  const ceu = ctx.createLinearGradient(0, 0, 0, A);
+  ceu.addColorStop(0, '#0b1020');
+  ceu.addColorStop(0.55, '#1a2133');
+  ceu.addColorStop(1, '#0c0d10');
+  ctx.fillStyle = ceu;
+  ctx.fillRect(0, 0, L, A);
+  // prédios do outro lado da rua
+  let x = 0;
+  while (x < L) {
+    const w = 120 + r() * 160, h = 180 + r() * 200, topo = A * 0.72 - h;
+    ctx.fillStyle = `rgb(${28 + r() * 20},${30 + r() * 20},${38 + r() * 20})`;
+    ctx.fillRect(x, topo, w, h);
+    for (let jy = topo + 14; jy < A * 0.68; jy += 34) {
+      for (let jx = x + 10; jx < x + w - 20; jx += 30) {
+        if (r() < 0.45) continue;
+        ctx.fillStyle = r() < 0.7 ? `rgba(255,${190 + r() * 40},${120 + r() * 60},0.85)` : 'rgba(150,180,230,0.6)';
+        ctx.fillRect(jx, jy, 16, 20);
+      }
+    }
+    x += w + 6;
+  }
+  // calçada e asfalto molhado
+  ctx.fillStyle = '#16171a';
+  ctx.fillRect(0, A * 0.72, L, A * 0.28);
+  for (let i = 0; i < 14; i++) {
+    const rx = r() * L;
+    const g = ctx.createLinearGradient(rx, A * 0.72, rx, A);
+    g.addColorStop(0, 'rgba(255,200,130,0.35)');
+    g.addColorStop(1, 'rgba(255,200,130,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(rx - 4, A * 0.72, 8, A * 0.28);
+  }
+  // carro estacionado (silhueta + faróis)
+  ctx.fillStyle = '#222630';
+  ctx.beginPath();
+  ctx.roundRect(560, A * 0.66, 260, 60, 18);
+  ctx.roundRect(610, A * 0.6, 150, 50, 20);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,240,210,0.95)';
+  ctx.beginPath(); ctx.arc(810, A * 0.69, 7, 0, Math.PI * 2); ctx.fill();
+  // poste de luz
+  ctx.fillStyle = 'rgba(255,215,150,0.9)';
+  ctx.beginPath(); ctx.arc(240, A * 0.3, 10, 0, Math.PI * 2); ctx.fill();
+  // desfoque (profundidade de campo); navegadores sem ctx.filter só ficam mais nítidos
+  const { c: c2, ctx: ctx2 } = novoCanvas(L, A);
+  ctx2.filter = 'blur(4px)';
+  ctx2.drawImage(c, 0, 0);
+  const t = paraTextura(c2);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+/**
+ * Símbolo da marca (igual ao bordado do boné): círculo metade preta / metade branca, com um
+ * skate de perfil atravessando o meio — a cor do skate e das rodas inverte em cada metade.
+ */
+export function desenharSimbolo(ctx: CanvasRenderingContext2D, cx: number, cy: number, raio: number): void {
+  const PRETO = '#111111', BRANCO = '#f4f1ea';
+  ctx.save();
+  ctx.fillStyle = PRETO;
+  ctx.beginPath(); ctx.arc(cx, cy, raio, Math.PI / 2, Math.PI * 1.5); ctx.fill();
+  ctx.fillStyle = BRANCO;
+  ctx.beginPath(); ctx.arc(cx, cy, raio, -Math.PI / 2, Math.PI / 2); ctx.fill();
+  // contorno: branco por fora (o "debrum" do bordado) e preto fino por dentro
+  ctx.lineWidth = raio * 0.07;
+  ctx.strokeStyle = BRANCO;
+  ctx.beginPath(); ctx.arc(cx, cy, raio, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = raio * 0.025;
+  ctx.strokeStyle = PRETO;
+  ctx.beginPath(); ctx.arc(cx, cy, raio * 0.95, 0, Math.PI * 2); ctx.stroke();
+
+  // skate desenhado duas vezes, cada metade "recortada" com a cor oposta ao fundo
+  const shape = () => {
+    const w = raio * 0.62, alt = raio * 0.06;
+    ctx.lineWidth = raio * 0.085;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - w - raio * 0.08, cy - alt * 2.2);          // nose levantado
+    ctx.quadraticCurveTo(cx - w, cy, cx - w + raio * 0.12, cy);
+    ctx.lineTo(cx + w - raio * 0.12, cy);
+    ctx.quadraticCurveTo(cx + w, cy, cx + w + raio * 0.08, cy - alt * 2.2); // tail levantado
+    ctx.stroke();
+  };
+  const roda = (x: number, cor: string, furo: string) => {
+    ctx.fillStyle = cor;
+    ctx.beginPath(); ctx.arc(x, cy + raio * 0.22, raio * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = furo;
+    ctx.beginPath(); ctx.arc(x, cy + raio * 0.22, raio * 0.04, 0, Math.PI * 2); ctx.fill();
+  };
+  for (const lado of [-1, 1]) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(lado < 0 ? cx - raio : cx, cy - raio, raio, raio * 2);
+    ctx.clip();
+    ctx.strokeStyle = lado < 0 ? BRANCO : PRETO;
+    shape();
+    ctx.restore();
+  }
+  roda(cx - raio * 0.42, BRANCO, PRETO);
+  roda(cx + raio * 0.42, PRETO, BRANCO);
+  ctx.restore();
+}
+
+/**
+ * Arte da tábua-letreiro (shape horizontal, proporção 1,5 × 0,4 m): fundo off-white,
+ * símbolo à esquerda e o nome da marca (sem furos de parafuso: só a "pílula" lisa).
+ */
+export function texturaTabua(): THREE.CanvasTexture {
+  const L = 2048, A = 546;
+  const { c, ctx } = novoCanvas(L, A);
+  // laca off-white com leve escurecimento nas pontas (verniz acumulado)
+  const fundo = ctx.createLinearGradient(0, 0, L, 0);
+  fundo.addColorStop(0, '#e4dfd3');
+  fundo.addColorStop(0.15, '#efebe2');
+  fundo.addColorStop(0.85, '#efebe2');
+  fundo.addColorStop(1, '#e4dfd3');
+  ctx.fillStyle = fundo;
+  ctx.fillRect(0, 0, L, A);
+
+  desenharSimbolo(ctx, 330, A / 2, 190);
+
+  ctx.fillStyle = '#121212';
+  ctx.font = '800 205px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('skateboardingapp', 580, A / 2 + 12, L - 580 - 110);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * Relevo de tecido de malha (normal map procedural, tileável): fios finos verticais com leve
+ * variação — de perto a camiseta deixa de parecer plástico.
+ */
+export function texturaMalha(): THREE.CanvasTexture {
+  const T = 128;
+  const { c, ctx } = novoCanvas(T, T);
+  const r = aleatorio(21);
+  ctx.fillStyle = 'rgb(128,128,255)'; // normal "reto" (0,0,1)
+  ctx.fillRect(0, 0, T, T);
+  for (let x = 0; x < T; x += 2) {
+    const v = 128 + (x % 4 === 0 ? 38 : -38);
+    ctx.fillStyle = `rgb(${v},128,255)`;
+    ctx.fillRect(x, 0, 1, T);
+  }
+  for (let i = 0; i < 900; i++) {
+    const v = 128 + (r() - 0.5) * 50;
+    ctx.fillStyle = `rgb(128,${v},255)`;
+    ctx.fillRect(r() * T, r() * T, 2, 1);
+  }
+  const t = paraTextura(c, 6, 6);
+  t.colorSpace = THREE.NoColorSpace; // normal = dado, não cor
+  return t;
+}

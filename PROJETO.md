@@ -1,0 +1,168 @@
+# skate-shop-fp
+
+> Memória do projeto. O agente lê este arquivo no início de cada sessão e o atualiza ao
+> final de cada mudança. Você também pode editar à vontade.
+
+## Visão
+Loja de skate **em primeira pessoa**, quadrada e simples, que serve de vitrine 3D da marca
+skateboardingapp. O visitante já entra posicionado na porta. Um **telão no fundo** mostra
+produtos com **links de afiliado do Mercado Livre** (clicar → abre o produto), em carrossel de
+páginas com setas ◀ ▶. Ao voltar para a
+porta, um **balão pergunta se quer sair**; "Sim" leva para https://skateboardingapp.com.
+Primeira versão sem atendente. Hospedagem: **Cloudflare** (Wrangler).
+
+- **Câmera:** primeira pessoa
+- **Plataforma:** computador **e** celular
+- **Estilo visual:** fiel à foto `../loja_exemplo.webp`: luz quente de spots pretos em trilho,
+  parede off-white, madeira clara, piso de concreto escuro, vitrine com rua à noite
+
+## Área de admin (/admin)
+- Login com email + senha. A **primeira conta** nasce sozinha dos segredos `ADMIN_EMAIL` e
+  `ADMIN_SENHA` quando o banco não tem nenhum admin (local: `.dev.vars`; nuvem:
+  `wrangler secret put`). Depois disso vale a senha do banco: trocar o segredo não muda a conta.
+- Vários admins: botão **Admins → + Adicionar admin** (email + senha inicial). Qualquer admin
+  adiciona ou remove outros; ninguém remove a própria conta (sempre sobra 1). Remover derruba
+  as sessões da pessoa na hora.
+- O admin adiciona, edita e remove anúncios do telão: imagem, título, descrição, preço e link.
+  Mais recentes primeiro. A prévia usa o mesmo desenho do telão (`src/loja/desenhoCelula.ts`).
+- Servidor: Cloudflare Worker (`worker/`) + **D1** (banco: admin, sessões, anúncios, tentativas)
+  + **R2** (imagens, servidas em `/img/...` no mesmo domínio por causa do CORS do WebGL).
+- Balcão e prateleiras são **só ilustrativos**: a loja de verdade é o telão.
+
+## Layout (10 × 10 m, pé-direito 3,2 m; porta em z = +5, telão em z = −5)
+- **Esquerda:** balcão de madeira perto da entrada com o **boné da marca** (3D) num suporte;
+  atrás dele, na parede, **uma tábua-letreiro "skateboardingapp"** em 2 suportes em "L" (como na
+  foto), nicho baixo de madeira e estante alta de nichos; mais ao fundo, arara só com
+  **camisetas brancas**
+- **Direita:** painel de madeira com 16 prateleirinhas, cada uma com um **boné da marca**
+  (mesmo molde do bone.webp) em 8 cores: preto, off-white, cinza, marinho, areia, oliva, vinho, grafite
+- **Fundo:** telão 3 × 2 com anúncios em **carrossel**: setas ◀ ▶ nas laterais (só aparecem com
+  mais de 6 anúncios), troca **só pela seta** com animação de deslizar + bolinhas de página
+- **Frente:** vitrine de vidro + porta (entrada e saída), placa SAÍDA
+
+## Controles
+| Ação | PC | Celular |
+|---|---|---|
+| Andar | WASD / setas | dedo na metade esquerda (joystick) |
+| Andar mais rápido | Shift | — |
+| Olhar | mouse | arrastar na metade direita |
+| Abrir anúncio | mirar + clique | tocar no anúncio |
+| Trocar página do telão | mirar na seta ◀ ▶ + clique | tocar na seta |
+| Pausar | Esc | — |
+| Balão de saída | Sim/Não ou Enter/Esc | Sim/Não |
+
+## Mecânicas implementadas
+- Andar em 1ª pessoa com aceleração/desaceleração suaves e leve balanço da cabeça
+- Colisão círculo × caixas (balcão, arara, painéis) + paredes, deslizando nos obstáculos
+- Mira com realce amarelo e etiqueta no anúncio; link aberto só se for https do Mercado Livre
+- Zona da porta com histerese: depois do "Não", só pergunta de novo após se afastar 0,8 m
+
+## Parâmetros de sensação aprovados
+<!-- Valores de src/config.ts que o usuário aprovou depois de testar. -->
+
+## Decisões
+- three.js 0.187.0, WebGLRenderer, **Vite + TypeScript** (modo estrito). Rodar: `bash ../_ferramentas/rodar.sh dev`.
+- **ECS leve feito por nós** (`src/ecs/Mundo.ts`), sem pacote: entidades = ids, componentes em
+  armazéns densos (colisor, clicável, gatilho, corpo), sistemas em `src/systems/`.
+- Cenário 100% por código (formas + texturas em Canvas): zero download, carrega na hora.
+  Repetidos (shapes, bonés, camisetas, prateleiras) em InstancedMesh.
+- Sombras só em 2 spots no PC (1 no celular); pixel ratio máx 1,5 no celular.
+- Fotos dos anúncios ficam em `public/assets/anuncios/` (mesmo domínio: sem problema de CORS).
+- Anúncios vêm de `GET /api/anuncios` (cadastrados no /admin). `src/data/anuncios.ts` tem
+  só exemplos, usados se o servidor não responder. Domínios permitidos em `src/core/links.ts`
+  (mesma regra no servidor e no admin: `src/data/validacaoAnuncio.ts`).
+- Segurança do admin sem biblioteca: PBKDF2-SHA256 100 mil iterações, sessão em cookie HttpOnly
+  SameSite=Strict (hash do token no banco), checagem de Origin, 5 erros/15 min por email e IP,
+  imagem conferida pelos bytes (JPG/PNG/WebP, ≤ 2 MB), tabelas criadas sozinhas (`worker/esquema.ts`).
+- Tipos do D1/R2 escritos à mão em `worker/cloudflare.d.ts` (sem @cloudflare/workers-types).
+- Atalho de desenvolvimento `http://localhost:5173/#foto=x,z,graus` (esconde a tela inicial e
+  posiciona a câmera; não vai para o build). Com `,proxima` no fim, o telão já vai para a página 2.
+- **Realismo sem pacote novo** (tudo do próprio three): pós-processamento em
+  `src/core/PosProcesso.ts` → MSAA + **GTAO** (sombra de canto; só PC) + **bloom** leve (lentes dos
+  spots) + tone mapping **Neutral** (mantém fiéis as cores das fotos do telão). Ajustes em
+  `CONFIG.render` (oclusao, bloom*, toneMapping).
+- **Texturas PBR fotográficas opcionais** (Poly Haven, CC0) em `public/assets/texturas/`; se faltar
+  arquivo, fica a textura desenhada por código (`src/loja/texturasPBR.ts`).
+- Quinas arredondadas (`caixaArredondada` em `util.ts`) na marcenaria.
+- `Clicavel` é `link` (abre Mercado Livre) ou `acao` (função na loja, ex.: setas do carrossel).
+- Carrossel troca **só pela seta** (decisão do usuário, 2026-12-16).
+- **Bonés por código** com um molde só (`src/loja/modeloBone.ts`, ParametricGeometry): perfil
+  real de trucker, aba pré-curvada com pespontos, tela vazada, snapback, botão, logo e nome.
+  Balcão e prateleiras usam o mesmo molde (InstancedMesh, cor por instância). Decisão do
+  usuário (2026-12-16): refazer por código e não baixar modelo pronto.
+- Cuidado: normal (0,0,0) em malha vira NaN e o bloom deixa a TELA PRETA (só em algumas
+  resoluções). Geometrias com pontos que se juntam passam por `consertarNormais`.
+
+## Dependências
+| Pacote | Versão | Motivo | Data |
+|---|---|---|---|
+| three | 0.187.0 | motor 3D | 2026-12-15 |
+| vite (dev) | 8.3.8 | servidor de desenvolvimento + build final | 2026-12-15 |
+| typescript (dev) | 7.0.2 | checagem de tipos | 2026-12-15 |
+| @types/three (dev) | 0.187.0 | tipos do three.js | 2026-12-15 |
+| @cloudflare/vite-plugin (dev) | 1.72.1 (traz wrangler 4.171.0) | Worker + D1 + R2 simulados no `rodar.sh dev`; wrangler para publicar | 2026-12-16 |
+
+## Publicação (Cloudflare)
+- Conta: a mesma do projeto `~/cloudflare/macacobongocrew`. As credenciais **não** são copiadas
+  para cá: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` já estão no `~/.bashrc` (criados pelo
+  `~/cloudflare/setup.sh`), e o wrangler lê de lá sozinho. Há um wrangler 4.142.0 global em
+  `~/.npm-global/bin/wrangler`.
+- `wrangler.jsonc` pronto no formato do macacobongocrew (Worker + assets, D1 `DB`, R2 `IMAGENS`).
+  Falta trocar o `database_id` pelo id real depois do `wrangler d1 create skate-shop-fp`.
+- Plugin do Vite: a v2 exige `cloudflare.config.ts`, que o Node 22.22.1 deste PC não lê
+  (sem suporte a TypeScript). O macacobongocrew usa a v1 (1.70.2) + wrangler.jsonc, que funciona
+  aqui → instalada a v1 (1.72.1, que já traz o wrangler 4.171.0 no projeto).
+- Build: `dist/client/` (loja + admin, arquivos estáticos) e `dist/skate_shop_fp/` (Worker +
+  `wrangler.json` final usado no deploy). As páginas ficam em `environments.client` no
+  `vite.config.ts` (no `build` geral quebrava o build do Worker).
+- Passos para subir (cada um com OK do usuário, pois mexem na nuvem):
+  1. `wrangler d1 create skate-shop-fp` → colar o id no `wrangler.jsonc`;
+  2. `wrangler r2 bucket create skate-shop-fp-imagens`;
+  3. `wrangler secret put ADMIN_EMAIL` e `wrangler secret put ADMIN_SENHA`;
+  4. `rodar.sh build` e `wrangler deploy`; entrar em `https://<domínio>/admin.html`.
+- O esquema do banco é criado sozinho na 1ª requisição (não precisa de migração).
+
+## Créditos de assets
+- Texturas em Canvas geradas por código. Logo/símbolo redesenhado a partir das fotos de
+  referência do usuário (`loja_exemplo.webp`, `bone.webp`). Boné modelado por código.
+- Poly Haven (CC0 — domínio público): `concrete_floor_02`, `oak_veneer_01`, `painted_plaster_wall`
+  (1K JPG) — quando baixadas para `public/assets/texturas/`.
+
+## Histórico
+- 2026-12-15 — projeto criado a partir de `_modelos/jogo-base`.
+- 2026-12-15 — loja completa v1: sala, balcão, expositor de shapes + placa, bonés, arara, telão
+  com 6 anúncios de exemplo, iluminação estilo referência, controles PC + celular, balão de
+  saída → skateboardingapp.com, `wrangler.jsonc`. Build OK (157 kB gzip).
+
+- 2026-12-16 — Realismo: pós-processamento (MSAA, GTAO, bloom, tone mapping Neutral), suporte a
+  texturas PBR fotográficas com plano B, quinas arredondadas, lentes dos spots brilhando, spots da
+  parede mais perto (facho alongado). Expositor de 10 shapes trocado por **uma tábua-letreiro**
+  + nicho baixo + estante de nichos (fiel à foto). **Boné 3D** da marca no balcão. Arara **só com
+  camisetas brancas** (relevo de malha, cabides). Telão virou **carrossel** com setas + 6 anúncios
+  de exemplo na página 2. Build OK (175 kB gzip).
+- 2026-12-16 — Revisão de performance aplicada: tamanho correto dos passes do composer, MSAA
+  desligado no celular, sombras calculadas uma vez (loja estática), 4 quadros/s quando pausado,
+  GTAO com 8 amostras, texturas PBR aplicadas de uma vez, etiqueta do telão atualiza ao trocar de
+  página e links não abrem no meio da troca. Pendente (opcional): juntar as peças da estante e do
+  nicho numa malha só (menos draw calls).
+
+- 2026-12-16 — Conta inicial pelos segredos ADMIN_EMAIL/ADMIN_SENHA (saiu o "primeiro acesso"
+  com código) e tela **Admins** com "+ Adicionar admin" e remover. Teste 19/19 OK (401 sem login,
+  403 de outro site, email repetido, não remove a si mesmo, removido perde a sessão na hora).
+- 2026-12-16 — Admin funcionando local: plugin Cloudflare 1.72.1 + `wrangler.jsonc`. Teste da
+  API 27/27 OK (primeiro acesso, código errado, cadastro fechado, 401 sem login, 403 com origem
+  estranha, link http/de outro site e .exe disfarçado recusados, criar 7/editar/remover,
+  imagem antiga some do R2, troca de senha, bloqueio após 5 senhas erradas). Telão lê os
+  anúncios do servidor. Build com as duas páginas + Worker OK. Dados de teste apagados.
+- 2026-12-16 — Área de admin: Worker com API (login, anúncios), página /admin, telão lendo do
+  servidor (`definirAnuncios`), descrição nos anúncios. Plugin v2.0.1 instalado, mas não roda
+  neste Node; `wrangler.jsonc` recriado no padrão do projeto macacobongocrew (mesma conta
+  Cloudflare, credenciais via ~/.bashrc).
+- 2026-12-16 — Bonés refeitos: molde novo fiel ao bone.webp no balcão (suporte novo, 3/4 para
+  a entrada) e nas 16 prateleiras (bonés da marca em 8 cores, apoiados na nuca e na aba;
+  prateleiras mais fundas). Limiar do bloom 1 → 2 (tecido iluminado não brilha mais).
+
+## Próximas ideias
+- Trocar os anúncios de exemplo pelos produtos/links reais
+- Publicar na Cloudflare
+- Som ambiente (música baixa + passos)

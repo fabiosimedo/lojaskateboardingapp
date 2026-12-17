@@ -1,0 +1,20 @@
+{
+  // Verificação de tipos (bash ../_ferramentas/rodar.sh tipos). Quem converte TS→JS é o Vite;
+  // o tsc só confere, não gera arquivos.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,   // imports com a extensão real: './config.ts'
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,         // tipos importados com "import type"
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true
+  },
+  "include": ["src", "worker", "vite.config.ts"]
+}

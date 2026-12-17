@@ -1,0 +1,25 @@
+{
+  "name": "skate-shop-fp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Jogo three.js criado com o Mestre Three.js",
+  "scripts": {
+    "dev": "vite",
+    "tipos": "tsc --noEmit -p .",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

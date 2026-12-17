@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+
+# Cloudflare: segredos locais e banco/imagens simulados
+.dev.vars
+.dev.vars.*
+.wrangler/
+.cloudflare/
