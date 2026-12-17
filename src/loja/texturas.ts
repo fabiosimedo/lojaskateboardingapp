@@ -238,6 +238,49 @@ export function texturaTabua(): THREE.CanvasTexture {
   return t;
 }
 
+/** Só o símbolo da marca, fundo transparente (estampa das camisetas da arara). */
+export function texturaSimbolo(): THREE.CanvasTexture {
+  const T = 256;
+  const { c, ctx } = novoCanvas(T, T);
+  ctx.clearRect(0, 0, T, T);
+  desenharSimbolo(ctx, T / 2, T / 2, T / 2 - 10);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/**
+ * Placa preta da frente do balcão (proporção 1,6 × 0,4 m): símbolo da marca à esquerda,
+ * "LOJA" pequeno e espaçado em cima e o nome da marca grande embaixo, em off-white.
+ */
+export function texturaPlacaBalcao(): THREE.CanvasTexture {
+  const L = 2048, A = 512;
+  const { c, ctx } = novoCanvas(L, A);
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(0, 0, L, A);
+  // filete fino off-white por dentro da borda: acabamento de placa pintada
+  ctx.strokeStyle = '#f4f1ea55';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 28, L - 56, A - 56);
+
+  desenharSimbolo(ctx, 290, A / 2, 165);
+
+  ctx.fillStyle = '#f4f1ea';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '700 92px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.letterSpacing = '28px';
+  ctx.fillText('LOJA', 510, 205);
+  ctx.letterSpacing = '0px';
+  ctx.font = '800 190px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('skateboardingapp', 500, 395, L - 500 - 90);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 /**
  * Relevo de tecido de malha (normal map procedural, tileável): fios finos verticais com leve
  * variação — de perto a camiseta deixa de parecer plástico.

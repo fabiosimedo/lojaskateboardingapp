@@ -9,13 +9,16 @@ import { ANUNCIOS, carregarAnuncios } from './data/anuncios.ts';
 import { carregarCatalogo } from './data/catalogo.ts';
 import { Mundo } from './ecs/Mundo.ts';
 import { criarArara } from './loja/Arara.ts';
+import { criarBanners } from './loja/Banners.ts';
 import { criarBalcao } from './loja/Balcao.ts';
 import { criarBoneBalcao } from './loja/BoneBalcao.ts';
 import { criarExpositorTabua } from './loja/ExpositorTabua.ts';
 import { criarIluminacao } from './loja/Iluminacao.ts';
 import { criarPrateleiraBones } from './loja/PrateleiraBones.ts';
+import { criarRoupasDobradas } from './loja/RoupasDobradas.ts';
 import { criarSala } from './loja/Sala.ts';
 import { Telao } from './loja/Telao.ts';
+import { criarTenis } from './loja/Tenis.ts';
 import { Colisao } from './systems/Colisao.ts';
 import { Gatilhos } from './systems/Gatilhos.ts';
 import { Interacao } from './systems/Interacao.ts';
@@ -38,8 +41,11 @@ criarSala(game.scene);
 criarBalcao(game.scene, mundo);
 criarBoneBalcao(game.scene);
 criarExpositorTabua(game.scene, mundo);
+criarRoupasDobradas(game.scene);
+criarTenis(game.scene);
 criarPrateleiraBones(game.scene, mundo);
 criarArara(game.scene, mundo);
+criarBanners(game.scene, game.renderer);
 const telao = new Telao(game.scene, mundo, ANUNCIOS);
 // produtos de verdade: do arquivo do catálogo (Pages) ou do /admin (servidor), conforme o config.
 // Se não carregar, ficam os exemplos de anuncios.ts.

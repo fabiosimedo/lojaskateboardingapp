@@ -1,16 +1,102 @@
 {
   "produtos": [
-    { "titulo": "Lixa emborrachada Visible", "preco": "R$ 35,00", "descricao": "", "imagem": "lixa.webp", "link": "https://meli.la/1SgvBpd" },
-    { "titulo": "Truck 139mm par (exemplo)", "preco": "R$ 399,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Rodas 53mm 99A (exemplo)", "preco": "R$ 189,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Rolamentos ABEC 7 (exemplo)", "preco": "R$ 89,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Tênis de skate camurça (exemplo)", "preco": "R$ 299,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Boné aba curva (exemplo)", "preco": "R$ 79,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Lixa de skate preta 9\" x 33\" (exemplo)", "preco": "R$ 59,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Parafusos de base 1\" kit com 8 (exemplo)", "preco": "R$ 24,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Capacete de skate certificado (exemplo)", "preco": "R$ 189,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Kit joelheira e cotoveleira (exemplo)", "preco": "R$ 129,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Mochila com porta-skate (exemplo)", "preco": "R$ 219,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" },
-    { "titulo": "Meias cano alto kit 3 pares (exemplo)", "preco": "R$ 49,90", "descricao": "", "imagem": "", "link": "https://www.mercadolivre.com.br/" }
+    {
+      "titulo": "Lixa emborrachada Visible",
+      "preco": "R$ 35,00",
+      "descricao": "Ótimo custo benefício, garante maior aderência e durabilidade.",
+      "imagem": "lixa.webp",
+      "link": "https://meli.la/1SgvBpd"
+    },
+    {
+      "titulo": "Tênis Mad Rats Golden Camel",
+      "preco": "R$ 185,00",
+      "descricao": "Golden, o mais novo modelo da Mad Rats garante atitude de sobra e muita maciez",
+      "imagem": "madrats.webp",
+      "link": "https://meli.la/2u22oPn"
+    },
+    {
+      "titulo": "Hard Maple Milk ",
+      "preco": "R$ 290,90",
+      "descricao": "+ Jessup + Parafuso De Base. Shapes Maple fabricados na fábrica BBS Manufacturing.",
+      "imagem": "shape.webp",
+      "link": "https://meli.la/1pX7gAu"
+    },
+    {
+      "titulo": "Kit 3 Pares Meia Antiderrapante",
+      "preco": "R$ 29,90",
+      "descricao": "Tenha mais estabilidade, conforto e segurança durante seus treinos",
+      "imagem": "meia.webp",
+      "link": "https://meli.la/2JLruwp"
+    },
+    {
+      "titulo": "Protetor Solar L'Oreal Paris",
+      "preco": "R$ 38,90",
+      "descricao": "Antioleosidade FPS60, Controle de Oleosidade, Efeito Matte Sem Cor",
+      "imagem": "protetor_solar.webp",
+      "link": "https://meli.la/1dqXGvs"
+    },
+    {
+      "titulo": "Palmilha Em Gel Ortopédica Grossa",
+      "preco": "R$ 19,90",
+      "descricao": "Proteção para os pés, absorve impactos e reduz dores.",
+      "imagem": "palmilha.webp",
+      "link": "https://meli.la/272rzNA"
+    },
+    {
+      "titulo": "Kit 3 Oversized Masculina",
+      "preco": "R$ 64,90",
+      "descricao": "Stretwear Básica Lisa Premium",
+      "imagem": "camisetas.webp",
+      "link": "https://meli.la/1D5oK8d"
+    },
+    {
+      "titulo": "Cadeira de Praia Dobrável LuvinCo em Aço",
+      "preco": "R$ 74,90",
+      "descricao": "Pra sessão na pista ou praia, cachoeira.",
+      "imagem": "cadeira.webp",
+      "link": "https://meli.la/1z8GxcZ"
+    },
+    {
+      "titulo": "Fone De Ouvido In ear Bluetooth 5.3",
+      "preco": "R$ 149,90",
+      "descricao": "Grave Potente Drivers 10mm 30h Bateria",
+      "imagem": "phone.webp",
+      "link": "https://meli.la/2vqFJrU"
+    },
+    {
+      "titulo": "Tênis Masculino Grand Court",
+      "preco": "R$ 224,99",
+      "descricao": "Base 3.0 adidas",
+      "imagem": "adidas.webp",
+      "link": "https://meli.la/2TYwq5n"
+    },
+    {
+      "titulo": "Tênis Nike Sb Force 58",
+      "preco": "R$ 349,99",
+      "descricao": "Qualidade e conforto para o seu dia a dia",
+      "imagem": "nike.webp",
+      "link": "https://meli.la/2NWSqgU"
+    },
+    {
+      "titulo": "Calça Cargo Jeans Masculina Larga",
+      "preco": "R$ 65,00",
+      "descricao": "Com 5 Bolsos",
+      "imagem": "calca_cargo.webp",
+      "link": "https://meli.la/25tZMfU"
+    },
+    {
+      "titulo": "Maple skateboardingapp",
+      "preco": "R$ 299,90",
+      "descricao": "Produto em fase de produção...",
+      "imagem": "skateboardingapp_pill_new.png",
+      "link": "https://www.mercadolivre.com.br/"
+    },
+    {
+      "titulo": "Boné skateboardingapp",
+      "preco": "R$ 99,90",
+      "descricao": "Produto em fase de produção...",
+      "imagem": "bone.webp",
+      "link": "https://www.mercadolivre.com.br/"
+    }
   ]
 }

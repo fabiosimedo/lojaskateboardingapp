@@ -1,15 +1,19 @@
-// Arara de roupas no chão, lado esquerdo, mais para o fundo da loja.
+// Arara de roupas no chão, lado esquerdo, logo depois do balcão (indo para o fundo da loja).
 // Só camisetas BRANCAS (InstancedMesh, 1 draw call) com pequenos giros diferentes (parece
-// "mexida"), relevo de malha e cabides de verdade.
+// "mexida"), relevo de malha, cabides de verdade e o SÍMBOLO da marca no peito (o mesmo dos
+// bonés), feito como um adesivo que acompanha cada camiseta (mais 1 InstancedMesh).
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Mundo } from '../ecs/Mundo.ts';
 import { MAT } from './materiais.ts';
-import { texturaMalha } from './texturas.ts';
+import { texturaMalha, texturaSimbolo } from './texturas.ts';
 import { registrarColisor } from './util.ts';
 
-const X = -3.0, Z = -2.4, COMP = 2.1, ALTURA = 1.55;
+// Z: 0,8 m de corredor até o tampo do balcão (antes ficava em −2,4, longe demais)
+const X = -3.0, Z = -1.5, COMP = 2.1, ALTURA = 1.55;
+/** Símbolo no peito: tamanho (m) e posição na camiseta (y a partir do centro da peça). */
+const LOGO = { tam: 0.12, y: 0.13, folga: 0.0015 };
 /** Off-white de algodão (branco puro "estoura" sob os spots quentes). Só uma variação mínima. */
 const CORES = [0xf3f1ea, 0xf0eee8, 0xf5f3ee];
 
@@ -36,7 +40,20 @@ export function criarArara(cena: THREE.Scene, mundo: Mundo): void {
   const n = 13;
   const algodao = new THREE.MeshStandardMaterial({ roughness: 0.95, normalMap: texturaMalha() });
   algodao.normalScale.setScalar(0.35);
-  const camisetas = new THREE.InstancedMesh(geometriaCamiseta(), algodao, n);
+  const geoCamiseta = geometriaCamiseta();
+  const camisetas = new THREE.InstancedMesh(geoCamiseta, algodao, n);
+  // estampa: plano pequeno com o símbolo, colado na frente (+Z) de cada camiseta.
+  // alphaTest recorta o círculo sem precisar de transparência (que exigiria ordenar as peças).
+  const estampa = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(LOGO.tam, LOGO.tam),
+    new THREE.MeshStandardMaterial({
+      map: texturaSimbolo(), alphaTest: 0.5, roughness: 0.8,
+      // empurra a estampa um tiquinho para a frente na hora de desenhar: sem "briga" com o pano
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    }),
+    n,
+  );
+  const local = new THREE.Matrix4().makeTranslation(0, LOGO.y, frenteDoPeito(geoCamiseta) + LOGO.folga);
   const cabides = new THREE.InstancedMesh(geometriaCabide(), MAT.metalPreto, n);
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
@@ -51,14 +68,40 @@ export function criarArara(cena: THREE.Scene, mundo: Mundo): void {
     q.setFromEuler(e);
     pos.set(X + ruido * 0.03, ALTURA - 0.4, z);
     camisetas.setMatrixAt(i, m.compose(pos, q, um));
+    estampa.setMatrixAt(i, m.multiply(local)); // mesma pose da camiseta + deslocamento até o peito
     camisetas.setColorAt(i, cor.setHex(CORES[i % CORES.length]));
     pos.set(X, ALTURA - 0.075, z);
     cabides.setMatrixAt(i, m.compose(pos, q, um));
   }
   camisetas.castShadow = camisetas.receiveShadow = true;
-  g.add(camisetas, cabides);
+  estampa.receiveShadow = true;
+  g.add(camisetas, cabides, estampa);
   cena.add(g);
   registrarColisor(mundo, g, 0.05);
+}
+
+/**
+ * Até onde o pano vai para a frente (+Z) na área da estampa. A frente da camiseta é feita de
+ * poucos triângulos grandes (a ExtrudeGeometry só tem pontos no contorno), então a curvatura
+ * calculada nos pontos não vale no meio do peito. Em vez de chutar, "atira" raios de teste
+ * de frente para trás em 9 pontos da estampa e pega o mais saliente. Roda uma vez, na montagem.
+ */
+function frenteDoPeito(geo: THREE.BufferGeometry): number {
+  const malha = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  const raio = new THREE.Raycaster();
+  const origem = new THREE.Vector3();
+  const paraTras = new THREE.Vector3(0, 0, -1);
+  const meio = LOGO.tam / 2;
+  let maxZ = 0;
+  for (const dx of [-meio, 0, meio]) {
+    for (const dy of [-meio, 0, meio]) {
+      raio.set(origem.set(dx, LOGO.y + dy, 1), paraTras);
+      const acerto = raio.intersectObject(malha)[0];
+      if (acerto) maxZ = Math.max(maxZ, acerto.point.z);
+    }
+  }
+  (malha.material as THREE.Material).dispose();
+  return maxZ;
 }
 
 /** Silhueta de camiseta extrudada (fininha, com borda arredondada). */

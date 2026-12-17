@@ -80,6 +80,7 @@ export const CONFIG = {
     bloomForca: 0.35,
     bloomRaio: 0.4,
     bloomLimiar: 2.0,       // só o que passa MUITO do branco (lentes) brilha; tecido iluminado não
+    brilhoBanners: 0.35,    // 0 = só a luz da loja; ↑ banners das paredes mais claros
   },
   // De onde vêm os produtos do telão:
   //  'catalogo' → arquivo public/catalogo/produtos.json (GitHub Pages, sem servidor)

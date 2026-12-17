@@ -1,7 +1,7 @@
 // Parede esquerda, atrás do balcão — fiel à foto de referência (loja_exemplo.webp):
 //   • UMA tábua-letreiro horizontal "skateboardingapp", envernizada, em 2 suportes pretos em "L"
 //   • nicho baixo de madeira embaixo dela
-//   • estante alta de nichos (vazia) ao lado
+//   • estante alta de nichos ao lado (com roupas dobradas: RoupasDobradas.ts)
 // Os dois spots logo acima (Iluminacao.ts) fazem os dois "fachos" quentes na parede.
 
 import * as THREE from 'three';
@@ -13,6 +13,20 @@ import { caixa, caixaArredondada, formaShape, registrarColisor } from './util.ts
 const PAREDE_X = -5;
 /** Centro da tábua no eixo Z (o mesmo do balcão, que fica na frente dela). */
 export const TABUA = { z: 1.6, y: 1.5, comprimento: 1.5, largura: 0.4 };
+
+/** Nicho baixo (embaixo da tábua). Exportado: o tênis fica em cima dele (Tenis.ts). */
+export const NICHO = { z: TABUA.z, comprimento: 2.6, profundidade: 0.36, altura: 0.42, x: PAREDE_X + 0.36 / 2 };
+
+/** Estante alta. Exportada: as roupas dobradas ficam nas prateleiras dela (RoupasDobradas.ts). */
+const ESTANTE_LARG = 0.75, ESTANTE_PROF = 0.36, ESTANTE_ALT = 2.7, ESTANTE_T = 0.03, ESTANTE_N = 9;
+export const ESTANTE = {
+  largura: ESTANTE_LARG, profundidade: ESTANTE_PROF, altura: ESTANTE_ALT, espessura: ESTANTE_T,
+  prateleiras: ESTANTE_N,
+  x: PAREDE_X + ESTANTE_PROF / 2,
+  z: NICHO.z - NICHO.comprimento / 2 - 0.08 - ESTANTE_LARG / 2, // logo depois do nicho baixo
+  /** Altura (centro) da prateleira i, de 0 (base) a prateleiras−1 (topo). */
+  yPrateleira: (i: number) => 0.06 + (i * (ESTANTE_ALT - 0.06 - ESTANTE_T / 2)) / (ESTANTE_N - 1),
+};
 
 export function criarExpositorTabua(cena: THREE.Scene, mundo: Mundo): void {
   criarTabua(cena);
@@ -56,8 +70,8 @@ function criarTabua(cena: THREE.Scene): void {
 
 /** Nicho baixo de madeira (aberto para a loja) por toda a largura da tábua. */
 function criarNichoBaixo(cena: THREE.Scene, mundo: Mundo): void {
-  const z = TABUA.z, comp = 2.6, prof = 0.36, alt = 0.42, t = 0.025;
-  const x = PAREDE_X + prof / 2;
+  const { z, comprimento: comp, profundidade: prof, altura: alt, x } = NICHO;
+  const t = 0.025;
   const g = new THREE.Group();
   g.add(caixaArredondada(prof, t, comp, MAT.madeira, x, alt - t / 2, z, 0.006));       // tampo
   g.add(caixaArredondada(prof, t, comp, MAT.madeira, x, t / 2 + 0.04, z, 0.006));      // fundo
@@ -72,9 +86,7 @@ function criarNichoBaixo(cena: THREE.Scene, mundo: Mundo): void {
 
 /** Estante alta de nichos (como a da foto), encostada na parede, do lado do fundo da loja. */
 function criarEstante(cena: THREE.Scene, mundo: Mundo): void {
-  const larg = 0.75, prof = 0.36, alt = 2.7, t = 0.03;
-  const z = TABUA.z - 2.6 / 2 - 0.08 - larg / 2; // logo depois do nicho baixo
-  const x = PAREDE_X + prof / 2;
+  const { largura: larg, profundidade: prof, altura: alt, espessura: t, x, z } = ESTANTE;
   const g = new THREE.Group();
   // laterais e fundo
   for (const dz of [-larg / 2 + t / 2, larg / 2 - t / 2]) {
@@ -82,9 +94,8 @@ function criarEstante(cena: THREE.Scene, mundo: Mundo): void {
   }
   g.add(caixa(0.012, alt - 0.02, larg - t * 2, MAT.madeiraEscura, PAREDE_X + 0.006, alt / 2, z, false));
   // prateleiras a cada ~30 cm (topo e base inclusos)
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const y = 0.06 + (i * (alt - 0.06 - t / 2)) / (n - 1);
+  for (let i = 0; i < ESTANTE.prateleiras; i++) {
+    const y = ESTANTE.yPrateleira(i);
     g.add(caixaArredondada(prof - 0.01, t, larg - t * 2, MAT.madeira, x + 0.005, y, z, 0.006));
   }
   g.add(caixa(prof - 0.04, 0.06, larg - t * 2, MAT.metalPreto, x - 0.02, 0.03, z, false));

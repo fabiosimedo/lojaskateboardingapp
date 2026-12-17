@@ -205,8 +205,12 @@ function pontoAba(s: number, w: number, baixar: number, alvo: THREE.Vector3): TH
   // contorno de fora em "D": avança muito no meio e pouco nas pontas
   const x1 = x0 + ABA_COMP * Math.pow(Math.cos((s * Math.PI) / 2), 0.55) + 0.012;
   const z1 = z0 + 0.012 * s;
-  // curvatura: as laterais descem (aba "pré-curvada") e a ponta inclina um pouco para baixo
-  const queda = Math.pow(w, 1.4) * (0.01 + 0.03 * s * s);
+  // curvatura: a aba inclina um pouco para baixo (~10° no meio) e as laterais um pouco mais
+  // (~25°, aba "pré-curvada"). A queda é PROPORCIONAL ao comprimento da aba naquele ponto:
+  // nas pontas a aba só tem ~1 cm, então lá ela desce pouco (antes descia 4 cm fixos e a
+  // ponta virava uma "orelha" dobrada para baixo).
+  const comp = Math.hypot(x1 - x0, z1 - z0);
+  const queda = Math.pow(w, 1.3) * comp * (0.17 + 0.3 * s * s);
   return alvo.set(x0 + (x1 - x0) * w, -queda - baixar, z0 + (z1 - z0) * w);
 }
 

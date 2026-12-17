@@ -33,8 +33,9 @@ guardados para depois).
 ## Layout (10 × 10 m, pé-direito 3,2 m; porta em z = +5, telão em z = −5)
 - **Esquerda:** balcão de madeira perto da entrada com o **boné da marca** (3D) num suporte;
   atrás dele, na parede, **uma tábua-letreiro "skateboardingapp"** em 2 suportes em "L" (como na
-  foto), nicho baixo de madeira e estante alta de nichos; mais ao fundo, arara só com
-  **camisetas brancas**
+  foto), nicho baixo de madeira com um **par de tênis preto** (`Tenis.ts`) e estante alta com
+  **roupas dobradas** em pilhas (`RoupasDobradas.ts`: calças embaixo, camisetas em cima); logo
+  depois do balcão, arara só com **camisetas brancas** com o símbolo da marca no peito
 - **Direita:** painel de madeira com 16 prateleirinhas, cada uma com um **boné da marca**
   (mesmo molde do bone.webp) em 8 cores: preto, off-white, cinza, marinho, areia, oliva, vinho, grafite
 - **Fundo:** telão 3 × 2 com anúncios em **carrossel**: setas ◀ ▶ nas laterais (só aparecem com
@@ -182,6 +183,29 @@ guardados para depois).
 - 2026-12-17 — Celular: joystick **fixo e sempre visível** no canto inferior esquerdo (respeita a
   área segura do aparelho; meio apagado fora do jogo). Pega o toque até 2,2× o raio do centro;
   toques longe dele, mesmo na esquerda, viram "olhar".
+- 2026-12-17 — **Placa preta "LOJA skateboardingapp"** com o símbolo na frente do balcão
+  (`texturaPlacaBalcao` em `texturas.ts`). Tela de entrada nova: "Bem vindo(a)", "à nossa loja
+  virtual", pílula "skateboardingapp", chamada para entrar e instruções de controle no rodapé.
+- 2026-12-17 — Favicon da marca (`public/icons/`: .ico 16/32, png 32 e 192, apple-touch 180)
+  ligado no `index.html`; `produtos.json` formatado com uma chave por linha.
+- 2026-12-17 — Estante atrás do balcão com pilhas de roupa dobrada (2 vãos de calças: jeans,
+  preta, cáqui, oliva; 6 de camisetas: branco, mostarda, pêssego, caramelo, areia), par de tênis
+  preto genérico (perfil extrudado, solado e cadarço off-white, boca escura) no nicho baixo, arara
+  0,9 m mais perto do balcão (Z −2,4 → −1,5) e símbolo dos bonés no peito das camisetas.
+  +5 draw calls (tudo em InstancedMesh). Medidas da estante/nicho exportadas (`ESTANTE`, `NICHO`).
+- 2026-12-17 — Estampa das camisetas corrigida: metade preta do símbolo ficava enterrada no pano.
+  Agora a posição é medida com raios de teste na montagem (`frenteDoPeito` em `Arara.ts`) +
+  polygonOffset. Cuidado: a frente de uma ExtrudeGeometry são triângulos grandes, e deformar os
+  pontos não curva o meio da peça.
+- 2026-12-17 — **Banners da marca** (`Banners.ts`, imagens em `public/assets/banners/`): parede
+  direita antes do painel de bonés ("Evolução em andamento", 2,0 m) e depois dele (símbolo,
+  vertical 1,2 m); parede esquerda perto da entrada ("Desafio de primeira", 1,6 m). Moldura preta
+  2 cm da parede + brilho próprio leve (`CONFIG.render.brilhoBanners`).
+- 2026-12-17 — **Aba dos bonés corrigida**: a queda das laterais era fixa (4 cm) mesmo onde a aba
+  tem ~1 cm, e virava uma "orelha" dobrada; agora é proporcional ao comprimento da aba (~10° no
+  meio, ~25° nas laterais). **Prateleira de bonés**: cada boné de pé num suporte baixo preto,
+  girado 3/4 para a entrada, inclinado por fileira na direção do olho (+0,14 … −0,16 rad);
+  antes ficavam deitados para trás e nas fileiras altas só se via o avesso da aba. +2 draw calls.
 
 ## Próximas ideias
 - Trocar os anúncios de exemplo pelos produtos/links reais
